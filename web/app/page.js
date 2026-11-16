@@ -302,6 +302,27 @@ export default function Page() {
                   <p>Bật thêm <strong>Chặn ảnh 18+ trên màn hình</strong> để mô hình trên máy nhận diện ảnh trong trình duyệt và app mạng xã hội. Ảnh chỉ nằm trong bộ nhớ, không lưu, không gửi đi; tắt công tắc là dừng ngay.</p>
                 </div>
               </div>
+              <div className="card principle">
+                <span className="ico"><Icon name="chart" /></span>
+                <div>
+                  <h3>Chuỗi ngày có ngày cứu</h3>
+                  <p>Một ngày đạt khi bạn có điểm học và không tắt bảo vệ. Giữ 7 ngày đạt liên tiếp được tặng 1 ngày cứu, giữ tối đa 2; lỡ một ngày thì app tự dùng để chuỗi không gãy. Ngày đã tắt bảo vệ thì không cứu được.</p>
+                </div>
+              </div>
+              <div className="card principle">
+                <span className="ico"><Icon name="shield" /></span>
+                <div>
+                  <h3>Một người giữ ranh giới cùng bạn</h3>
+                  <p><strong>Bạn đồng hành</strong> gửi tin cho người bạn chọn: lúc bạn tắt bảo vệ hoặc nới luật, lúc chuỗi gãy, tổng kết cuối ngày và một tin nhắc buổi tối. Người ấy không cần cài app này. Mặc định tắt, và ai có link kênh đều đọc được nên chỉ gửi riêng.</p>
+                </div>
+              </div>
+              <div className="card principle">
+                <span className="ico"><Icon name="clock" /></span>
+                <div>
+                  <h3>Widget, và lời nhắc khi bảo vệ hở</h3>
+                  <p>Widget <strong>Chuỗi ngày</strong> ngoài màn hình chính hiện chuỗi, phút mạng xã hội còn lại và điểm học. Trợ năng tắt thì bảo vệ hở: mở khoá máy là app tự mở để nhắc, kèm một thông báo nền có nút tắt. Không mở đè cuộc gọi và không mở khi máy còn khoá.</p>
+                </div>
+              </div>
             </div>
             <p className="note warn below">
               <Icon name="alert" />
@@ -485,6 +506,27 @@ export default function Page() {
                   <p>Bản 3.19–3.22 sửa màn tập camera: khung xương bám đúng người (3.21 chiếu đúng hệ tọa độ khung nhìn), khớp được làm mượt và không xoá nhịp đang đếm khi nhãn góc thoáng đổi; bảng đếm thu thành thanh mỏng khi đang tập để thấy cả bàn chân, app nhắc khi chân còn khuất. Squat khoanh tay hoặc nhìn chính diện vẫn đếm được; plank cần góc bên hông hoặc chếch 45°; chống đẩy từ 3.21 chỉ cần nửa người trên và đếm được cả chính diện khi có khớp 3D, thân phải gần song song sàn. Từ 3.22, overlay vẽ đủ khớp hai bên và chống đẩy đếm mỗi lần hạ đủ sâu rồi đẩy lên, không cần duỗi thẳng tay hết cỡ nên tập nhanh vẫn đúng. Màn tập toàn màn hình, giọng tiếng Việt đọc câu sửa tư thế khi chưa ổn (tắt được bằng nút loa). Tỉ lệ: 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm. Phải đủ nhịp động tác hoặc giữ đúng tư thế; camera dừng khi bạn bấm Dừng hay rời màn. Ảnh không lưu hoặc gửi đi; <a href="/an-toan#camera-bai-tap">xem quyền riêng tư của SDK nhận diện</a>.</p>
                 </div>
               </details>
+              <details id="faq-chuoi">
+                <summary>Chuỗi ngày và ngày cứu hoạt động ra sao?</summary>
+                <div className="body">
+                  <p>Một ngày được tính là đạt khi bạn có điểm học trong ngày — hoàn thành một phiên tập trung hoặc một buổi tập có điểm — và không tắt bảo vệ ngày đó. Giữ đủ 7 ngày đạt liên tiếp thì được tặng 1 ngày cứu, giữ tối đa 2.</p>
+                  <p>Lỡ một ngày, app tự dùng 1 ngày cứu và chuỗi không gãy. Hết ngày cứu mà lỡ thì chuỗi về 0, bắt đầu lại từ ngày đạt kế tiếp. Riêng ngày đã tắt bảo vệ thì không được cứu, kể cả khi bạn còn ngày cứu và có điểm học. Chuỗi chốt lúc 0:00 và nằm trên điện thoại.</p>
+                </div>
+              </details>
+              <details id="faq-dong-hanh">
+                <summary>Bạn đồng hành thấy được những gì của tôi?</summary>
+                <div className="body">
+                  <p>Chỉ bốn loại tin: bạn vừa tắt bảo vệ hoặc nới luật, chuỗi gãy hoặc vừa dùng một ngày cứu, tổng kết cuối ngày (chuỗi, điểm học, số phút mạng xã hội đã dùng), và một tin nhắc khoảng 21 giờ khi ngày sắp gãy. Không có tên ứng dụng, không có nội dung màn hình, không có ảnh, không có vị trí.</p>
+                  <p>Tin đi qua <code>ntfy.sh</code>, một dịch vụ công cộng, nên <strong>ai có link kênh đều đọc được</strong> — chỉ gửi cho đúng người. Mặc định tắt. Ngừng chia sẻ thì người ấy nhận một tin cuối, kênh bị xoá khỏi máy, còn chuỗi và ngày cứu của bạn vẫn giữ.</p>
+                </div>
+              </details>
+              <details id="faq-tu-mo">
+                <summary>Sao app tự mở khi tôi mở khoá máy?</summary>
+                <div className="body">
+                  <p>Vì Trợ năng đang tắt nên Kỷ luật không biết app nào đang mở, tức là bảo vệ hở. Từ 3.26, khi bảo vệ đang bật mà Trợ năng tắt, mở khoá máy là app tự mở để nhắc bạn bật lại. Android không cho app nghe sự kiện mở khoá nếu app không còn chạy, nên việc này cần một thông báo nền <strong>Trợ năng đang tắt</strong>.</p>
+                  <p>App không mở đè cuộc gọi, không mở khi máy còn khoá, và để bạn yên 5 phút sau khi bạn bấm sang màn hình Cài đặt. Muốn hết thì gạt <strong>Tự mở khi mở khoá máy</strong> trong <strong>Cài đặt</strong> → <strong>Quyền</strong>, hoặc bấm <strong>Tắt nhắc</strong> ngay trên thông báo. Bật lại Trợ năng thì thông báo tự mất.</p>
+                </div>
+              </details>
               <details id="faq-tat">
                 <summary>Tôi có tắt hẳn được không?</summary>
                 <div className="body">
@@ -549,6 +591,11 @@ export default function Page() {
                     <td>Mã ghép nối điện thoại</td>
                     <td className="yes" data-label="Kỷ luật">Có</td>
                     <td className="no" data-label="Ghi chú">Key trong Android Keystore, chỉ dùng trong mạng nội bộ.</td>
+                  </tr>
+                  <tr>
+                    <td>Bên thứ ba nhận tin</td>
+                    <td className="no" data-label="Kỷ luật">Mặc định không</td>
+                    <td data-label="Ghi chú">Bật <strong>Bạn đồng hành</strong> thì tin đi qua <code>ntfy.sh</code> công cộng, và ai có link kênh đều đọc được. Không gửi tên app, nội dung màn hình hay ảnh. <a href="/an-toan">Chi tiết</a>.</td>
                   </tr>
                   <tr>
                     <td>Sao lưu tự động</td>

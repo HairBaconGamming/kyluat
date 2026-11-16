@@ -154,6 +154,7 @@ class QuotaActivity : Activity() {
             chosen == current -> return
             chosen > current -> requireUnlock {
                 quota.schedule(chosen)
+                Buddy.noteLoosen(prefs, "quota", "$current → $chosen")
                 Toast.makeText(this, "Đã hẹn mức $chosen phút từ 0:00 hôm sau.", Toast.LENGTH_LONG).show()
                 setResult(RESULT_OK)
                 finish()

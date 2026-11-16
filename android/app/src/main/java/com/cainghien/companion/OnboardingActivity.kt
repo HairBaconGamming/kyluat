@@ -289,7 +289,10 @@ class OnboardingActivity : Activity() {
             "Để phủ màn khoá lên app đã chọn",
             overlayGranted(),
         ) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            Apps.openPermissionSettings(
+                this,
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+            )
         })
         rows.addView(permissionRow(
             R.drawable.ic_accessibility,
@@ -297,7 +300,7 @@ class OnboardingActivity : Activity() {
             "Chỉ đọc tên app đang mở, không đọc nội dung",
             accessibilityGranted(),
         ) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
         rows.addView(permissionRow(
             R.drawable.ic_bell,

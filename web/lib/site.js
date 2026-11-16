@@ -15,7 +15,7 @@ export const SITE_URL = base.replace(/\/+$/, "");
 
 export const TITLE = "Kỷ luật — máy chặn xao nhãng cho Windows và Android";
 export const DESCRIPTION =
-  "Kỷ luật chặn app và trang web bạn tự chọn trong giờ tập trung, kèm bộ lọc 18+ bằng DNS và lớp nhận diện ảnh tuỳ chọn chạy trên máy. Không tài khoản, không máy chủ. Nới lỏng luật phải chờ 24 giờ.";
+  "Kỷ luật chặn app và trang web bạn tự chọn trong giờ tập trung, kèm bộ lọc 18+ bằng DNS và lớp nhận diện ảnh tuỳ chọn chạy trên máy. Không tài khoản, không máy chủ của tác giả. Nới lỏng luật phải chờ 24 giờ.";
 
 const RELEASE = "https://github.com/HairBaconGamming/kyluat/releases/download/v1.0";
 
@@ -39,10 +39,10 @@ export const WINDOWS_ZIP = {
 };
 
 export const ANDROID = {
-  file: "kyluat-android-v3.25.apk",
-  url: `${RELEASE}/kyluat-android-v3.25.apk`,
-  size: "60,62 MB",
-  note: "phiên bản 3.25 (số 30)",
-  bytes: "60.620.305",
-  sha256: "7d2d331c35735541772cc6d902274e1167fec2f521a0b625091a0ed943ca11dd",
+  file: "kyluat-android-v3.26.apk",
+  url: `${RELEASE}/kyluat-android-v3.26.apk`,
+  size: "60,66 MB",
+  note: "phiên bản 3.26 (số 31)",
+  bytes: "60.662.705",
+  sha256: "dac389efe3165055d8ef2305759ba4a29093efa5d293b1e54afb4f4257ee83f5",
 };

@@ -25,6 +25,7 @@ import android.widget.Toast
  *
  * purpose = OFF: sau khi qua cổng thì tắt hẳn bảo vệ.
  * purpose = UNLOCK: chỉ mở khoá để chỉnh các luật khác.
+ * purpose = BUDDY: ngừng chia sẻ với người đồng hành, không mở khoá chỉnh luật.
  */
 class UnlockActivity : Activity() {
     private lateinit var prefs: Prefs
@@ -66,25 +67,44 @@ class UnlockActivity : Activity() {
     private fun showWarning() {
         step = 0
         val off = purpose == PURPOSE_OFF
+        val buddy = purpose == PURPOSE_BUDDY
         scaffold(
-            if (off) "Tắt bảo vệ?" else "Mở khoá chỉnh luật?",
+            when {
+                off -> "Tắt bảo vệ?"
+                buddy -> "Ngừng chia sẻ?"
+                else -> "Mở khoá chỉnh luật?"
+            },
             "Bước 1 / 3 · đọc kỹ trước khi quyết định",
             1,
         ) { finish() }
 
         container.addView(Ui.warnBox(
             this,
-            if (off) {
-                "Khi tắt, app ngừng chặn ứng dụng, ngừng trừ quỹ mạng xã hội và ngừng cộng điểm học " +
+            when {
+                off -> "Khi tắt, app ngừng chặn ứng dụng, ngừng trừ quỹ mạng xã hội và ngừng cộng điểm học " +
                     "cho đến khi bạn bật lại."
-            } else {
-                "Qua cổng một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: " +
+                buddy -> "Ngừng chia sẻ là bỏ đi người đang giúp bạn giữ ranh giới. Người ấy sẽ nhận tin cuối, " +
+                    "và kênh riêng của hai người bị xoá khỏi máy."
+                else -> "Qua cổng một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: " +
                     "tăng quỹ, bỏ chặn app, hạ tỷ lệ quy đổi điểm. Hết giờ Kỷ luật tự khoá lại."
             },
         ))
 
         val group = Ui.group(this)
-        if (off) {
+        if (buddy) {
+            val farewellRow = Ui.row(this, Ui.tile(this, R.drawable.ic_bell, Tone.WARN))
+            farewellRow.title("Người ấy nhận tin cuối")
+            farewellRow.subtitle("Một tin duy nhất: bạn đã ngừng chia sẻ.")
+            group.addView(farewellRow)
+            val channelRow = Ui.row(this, Ui.tile(this, R.drawable.ic_close, Tone.NEUTRAL))
+            channelRow.title("Kênh bị xoá khỏi máy")
+            channelRow.subtitle("Link mời cũ không dùng lại được; muốn chia sẻ lại phải mời từ đầu.")
+            group.addView(channelRow)
+            val keepRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flame, Tone.ACCENT))
+            keepRow.title("Chuỗi và ngày cứu vẫn giữ")
+            keepRow.subtitle("Ngừng chia sẻ không xoá tiến độ của bạn.")
+            group.addView(keepRow)
+        } else if (off) {
             val blockRow = Ui.row(this, Ui.tile(this, R.drawable.ic_shield, Tone.DANGER))
             blockRow.title("Ngừng chặn app")
             blockRow.subtitle("Không còn trừ quỹ khi mở app gây xao nhãng.")
@@ -95,7 +115,7 @@ class UnlockActivity : Activity() {
             group.addView(quotaRow)
             val streakRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flame, Tone.WARN))
             streakRow.title("Chuỗi ngày gián đoạn")
-            streakRow.subtitle("Bật lại được, nhưng hôm nay không còn được bảo vệ.")
+            streakRow.subtitle("Ngày cứu không dùng cho ngày đã tắt bảo vệ. Bật lại được, nhưng hôm nay mất.")
             group.addView(streakRow)
         } else {
             val editRow = Ui.row(this, Ui.tile(this, R.drawable.ic_gear, Tone.WARN))
@@ -127,11 +147,28 @@ class UnlockActivity : Activity() {
         ).apply { setPadding(0, Ui.dp(this@UnlockActivity, 4), 0, 0) })
         container.addView(card)
 
-        val stay = Ui.button(this, if (off) "Ở lại bảo vệ" else "Để lại, không chỉnh", Variant.PRIMARY, big = true)
+        val stay = Ui.button(
+            this,
+            when {
+                off -> "Ở lại bảo vệ"
+                buddy -> "Giữ chia sẻ"
+                else -> "Để lại, không chỉnh"
+            },
+            Variant.PRIMARY,
+            big = true,
+        )
         stay.setOnClickListener { finish() }
         container.addView(stay, Ui.match(this))
 
-        val next = Ui.button(this, if (off) "Tôi vẫn muốn tắt" else "Tôi vẫn muốn mở khoá", Variant.DANGER)
+        val next = Ui.button(
+            this,
+            when {
+                off -> "Tôi vẫn muốn tắt"
+                buddy -> "Tôi vẫn muốn ngừng"
+                else -> "Tôi vẫn muốn mở khoá"
+            },
+            Variant.DANGER,
+        )
         next.isEnabled = readLeft <= 0
         next.setOnClickListener { showParagraph() }
         continueButton = next
@@ -144,8 +181,11 @@ class UnlockActivity : Activity() {
         ).apply { setPadding(Ui.dp(this@UnlockActivity, 2), Ui.dp(this@UnlockActivity, 10), 0, 0) })
     }
 
-    private fun paragraph(): String =
-        if (purpose == PURPOSE_OFF) PARAGRAPH_OFF else PARAGRAPH_UNLOCK
+    private fun paragraph(): String = when (purpose) {
+        PURPOSE_OFF -> PARAGRAPH_OFF
+        PURPOSE_BUDDY -> PARAGRAPH_BUDDY
+        else -> PARAGRAPH_UNLOCK
+    }
 
     private fun showParagraph() {
         step = 1
@@ -185,7 +225,11 @@ class UnlockActivity : Activity() {
         row.addView(back, Ui.weight(this, 1f))
         val next = Ui.button(
             this,
-            if (purpose == PURPOSE_OFF) "Tắt bảo vệ" else "Mở khoá $UNLOCK_MINUTES phút",
+            when (purpose) {
+                PURPOSE_OFF -> "Tắt bảo vệ"
+                PURPOSE_BUDDY -> "Ngừng chia sẻ"
+                else -> "Mở khoá $UNLOCK_MINUTES phút"
+            },
             Variant.DANGER,
         )
         next.isEnabled = false
@@ -205,9 +249,14 @@ class UnlockActivity : Activity() {
         step = 2
         finalLeft = FINAL_SECONDS
         val off = purpose == PURPOSE_OFF
+        val buddy = purpose == PURPOSE_BUDDY
         scaffold(
             "Xác nhận lần cuối",
-            if (off) "Bước 3 / 3 · bảo vệ tắt khi hết giờ" else "Bước 3 / 3 · mở khoá khi hết giờ",
+            when {
+                off -> "Bước 3 / 3 · bảo vệ tắt khi hết giờ"
+                buddy -> "Bước 3 / 3 · ngừng chia sẻ khi hết giờ"
+                else -> "Bước 3 / 3 · mở khoá khi hết giờ"
+            },
             3,
         ) { showParagraph() }
 
@@ -229,10 +278,10 @@ class UnlockActivity : Activity() {
         })
         hero.addView(Ui.label(
             this,
-            if (off) {
-                "Hết đồng hồ thì bảo vệ tắt. Bạn vẫn có thể bật lại trong Cài đặt."
-            } else {
-                "Hết đồng hồ thì luật được mở khoá $UNLOCK_MINUTES phút để bạn chỉnh."
+            when {
+                off -> "Hết đồng hồ thì bảo vệ tắt. Bạn vẫn có thể bật lại trong Cài đặt."
+                buddy -> "Hết đồng hồ thì ngừng chia sẻ. Người ấy nhận tin cuối, chuỗi ngày của bạn vẫn giữ."
+                else -> "Hết đồng hồ thì luật được mở khoá $UNLOCK_MINUTES phút để bạn chỉnh."
             },
             12.5f,
             Ui.TEXT_2,
@@ -241,7 +290,11 @@ class UnlockActivity : Activity() {
 
         val cancel = Ui.button(
             this,
-            if (off) "Đổi ý, giữ bảo vệ" else "Đổi ý, giữ luật",
+            when {
+                off -> "Đổi ý, giữ bảo vệ"
+                buddy -> "Đổi ý, giữ chia sẻ"
+                else -> "Đổi ý, giữ luật"
+            },
             Variant.PRIMARY,
             big = true,
         )
@@ -278,6 +331,12 @@ class UnlockActivity : Activity() {
     private fun finishGate() {
         if (finished) return
         finished = true
+        if (purpose == PURPOSE_BUDDY) {
+            // Ngừng chia sẻ không mở khoá chỉnh luật; nơi gọi tự gửi tin cuối và xoá kênh.
+            setResult(RESULT_OK)
+            finish()
+            return
+        }
         prefs.grantUnlock(System.currentTimeMillis(), SystemClock.elapsedRealtime())
         if (purpose == PURPOSE_OFF) {
             turnOffProtection(prefs)
@@ -298,6 +357,7 @@ class UnlockActivity : Activity() {
         const val EXTRA_PURPOSE = "purpose"
         const val PURPOSE_OFF = "off"
         const val PURPOSE_UNLOCK = "unlock"
+        const val PURPOSE_BUDDY = "buddy"
         private const val READ_SECONDS = 60
         private const val FINAL_SECONDS = 60
 
@@ -309,6 +369,10 @@ class UnlockActivity : Activity() {
         const val PARAGRAPH_UNLOCK =
             "Tôi hiểu rằng nới luật là làm yếu ranh giới tôi đã tự đặt ra. " +
                 "Tôi chỉ chỉnh trong ít phút này rồi để Kỷ luật khoá lại, không mượn cớ để lướt nhiều hơn."
+
+        const val PARAGRAPH_BUDDY =
+            "Tôi hiểu rằng ngừng chia sẻ là bỏ đi người đang giúp mình giữ ranh giới. " +
+                "Tôi chấp nhận người đồng hành biết mình đã ngừng chia sẻ, và tôi tự chịu trách nhiệm với những ngày sau đó."
     }
 }
 
@@ -317,6 +381,9 @@ class UnlockActivity : Activity() {
  * Dùng chung cho cổng 60 giây và hộp thoại xác nhận trong Cài đặt.
  */
 internal fun Context.turnOffProtection(prefs: Prefs) {
+    val now = System.currentTimeMillis()
+    Streak.markProtectionOff(prefs, now)
+    Buddy.protectionOff(prefs, now)
     prefs.protectionEnabled = false
     prefs.adultFilterEnabled = false
     prefs.clearLocalFocus()
@@ -333,4 +400,15 @@ internal fun Context.turnOffProtection(prefs: Prefs) {
     } catch (error: Exception) {
     }
     prefs.uninstallGuard = false
+    // Bảo vệ đã tắt thì không còn gì để nhắc, dẹp thông báo nền.
+    NudgeService.sync(this, false)
+    StreakWidget.refresh(this, force = true)
+    // Tin "đã tắt bảo vệ" phải đi ngay, không chờ nhịp 20 giây của service.
+    val context = this
+    Thread {
+        try {
+            Buddy.flush(context, prefs)
+        } catch (error: Exception) {
+        }
+    }.start()
 }

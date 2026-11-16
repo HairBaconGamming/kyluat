@@ -21,7 +21,7 @@ export default function Page() {
             <p className="eyebrow">Vì sao an toàn</p>
             <h1>Không phải virus, và bạn kiểm tra được từng câu</h1>
             <p className="lede below">
-              Trang này liệt kê mọi thứ Kỷ luật đụng vào trên Windows, cái nào cần quyền quản trị, và cách hoàn tác từng cái.
+              Trang này liệt kê mọi thứ Kỷ luật đụng vào trên Windows và Android, cái nào cần quyền quản trị, và cách hoàn tác từng cái.
             </p>
             <p className="note below">
               <Icon name="shield" />
@@ -35,8 +35,8 @@ export default function Page() {
         <div className="wrap">
           <div className="grid three">
             <div className="card">
-              <h3>Không tài khoản, không máy chủ</h3>
-              <p>App không đăng nhập đâu cả, không có đường truyền nào tới tác giả. Số liệu học và luật chỉ nằm trong một file SQLite trên máy bạn.</p>
+              <h3>Không tài khoản, không máy chủ của tác giả</h3>
+              <p>App không đăng nhập đâu cả, không có đường truyền nào tới tác giả. Số liệu học và luật chỉ nằm trong một file SQLite trên máy bạn. Riêng tính năng <strong>Bạn đồng hành</strong> là tuỳ chọn và mặc định tắt: bật thì tin đi qua máy chủ công cộng <code>ntfy.sh</code>, không phải máy chủ của tác giả.</p>
             </div>
             <div className="card">
               <h3>Không tải mã lạ</h3>
@@ -54,7 +54,7 @@ export default function Page() {
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">Những gì app chạm vào</p>
-            <h2>Tám thứ thay đổi, và cách hoàn tác</h2>
+            <h2>Mười thứ thay đổi, và cách hoàn tác</h2>
             <p className="lede">Phần mềm chặn xao nhãng phải đụng vào hệ thống nhiều hơn một app ghi chú. Nên danh sách này là đủ, không có mục ẩn.</p>
           </div>
           <div className="block table-wrap">
@@ -100,6 +100,16 @@ export default function Page() {
                   <td data-label="Hoàn tác">Tắt công tắc là dừng ngay; không có ảnh nào được ghi ra đĩa</td>
                 </tr>
                 <tr>
+                  <td>Thông báo nền <strong>Trợ năng đang tắt</strong> trên Android</td>
+                  <td data-label="Khi nào có">Chỉ khi bảo vệ đang bật mà Trợ năng tắt; công tắc bật sẵn từ 3.26</td>
+                  <td data-label="Hoàn tác">Bật lại Trợ năng, gạt công tắc <strong>Tự mở khi mở khoá máy</strong>, hoặc bấm <strong>Tắt nhắc</strong> ngay trên thông báo</td>
+                </tr>
+                <tr>
+                  <td>Kênh tin Bạn đồng hành trên <code>ntfy.sh</code></td>
+                  <td data-label="Khi nào có">Chỉ khi bạn tự tạo lời mời, mặc định tắt</td>
+                  <td data-label="Hoàn tác">Ngừng chia sẻ qua cổng cam kết 60 giây; tin cuối gửi xong thì tên kênh bị xoá khỏi máy</td>
+                </tr>
+                <tr>
                   <td>Lối tắt Start Menu và màn hình nền</td>
                   <td data-label="Khi nào có">Khi chạy bộ cài</td>
                   <td data-label="Hoàn tác">Bộ gỡ xóa cả hai</td>
@@ -129,6 +139,7 @@ export default function Page() {
               <h3>Ra ngoài internet</h3>
               <p>Khi chặn web đang bật, trình phân giải cục bộ hỏi DNS công cộng cho những tên miền không bị chặn, mặc định là <code>1.1.1.1</code> rồi <code>8.8.8.8</code>, đổi sang <code>94.140.14.14</code> và <code>94.140.14.15</code> của bộ lọc gia đình AdGuard khi bạn bật luật 18+. Trên Android, bộ lọc 18+ cũng gửi đúng câu hỏi DNS tới hai địa chỉ AdGuard đó.</p>
               <p>Ngoài DNS, bản Android còn gọi <code>api.github.com</code> mỗi ngày một lần nếu bạn để bật tự kiểm tra bản mới. Từ bản 3.20, bộ đếm bài tập dùng MediaPipe Pose Landmarker (Apache-2.0) chạy hoàn toàn trên máy và không gửi số liệu đi đâu; các bản 3.17–3.19 dùng Google ML Kit có gửi số liệu sử dụng, hiệu năng và thông tin kỹ thuật của thiết bị/app tới Google (ảnh và kết quả nhận diện không gửi). Xem <a href="https://developers.google.com/ml-kit/android-data-disclosure">công bố dữ liệu của ML Kit</a> cho các bản cũ.</p>
+              <p>Từ 3.26, nếu bạn bật <strong>Bạn đồng hành</strong> thì app gửi tin tới <code>ntfy.sh</code>, một dịch vụ thông báo đẩy công cộng và miễn phí. Đây là máy chủ của bên thứ ba, không phải của tác giả, và mặc định tắt. Không bật thì không có kết nối nào tới đó.</p>
             </div>
           </div>
           <p className="note warn">
@@ -140,6 +151,12 @@ export default function Page() {
             <p>Bản Android đọc danh sách bản phát hành công khai trên GitHub, giống mở trang release bằng trình duyệt. GitHub thấy địa chỉ IP và tên app gửi kèm; không có mã thiết bị, không danh sách app, không số liệu sử dụng.</p>
             <p>Khi bạn bấm Cập nhật, app tải đúng file <code>kyluat-android-vX.apk</code> của repo này. Android kiểm tra chữ ký trước khi cài nên file ký bằng key khác bị từ chối, và bạn vẫn phải xác nhận trong hộp thoại cài đặt của hệ thống.</p>
             <p>Tắt ở <strong>Cài đặt</strong> → <strong>Cập nhật</strong> → <strong>Tự kiểm tra bản mới</strong>. Bản Windows không có cơ chế này, exe không tự tải gì.</p>
+          </div>
+          <div className="block below">
+            <h3>Bạn đồng hành gửi gì, và ai đọc được</h3>
+            <p>Tin chỉ gồm bốn loại: bạn vừa tắt bảo vệ hoặc nới luật, chuỗi ngày bị gãy hoặc vừa dùng một ngày cứu, tổng kết cuối ngày (chuỗi, điểm học, số phút mạng xã hội đã dùng), và một tin nhắc lúc 21 giờ khi ngày sắp gãy. Không có tên ứng dụng, không có nội dung màn hình, không có ảnh, không có vị trí, không có danh bạ.</p>
+            <p>Tên kênh là một dãy 24 ký tự ngẫu nhiên sinh trên máy và được mã hoá trong Android Keystore. Nhưng <code>ntfy.sh</code> là kênh công cộng: <strong>ai biết tên kênh đều đọc được tin</strong>, không cần mật khẩu. Vì vậy chỉ gửi link cho đúng người bạn muốn chia sẻ, đừng đăng công khai. Máy chủ ntfy thấy địa chỉ IP của điện thoại và nội dung tin; app không gửi thêm mã thiết bị nào.</p>
+            <p>Tắt ở <strong>Cài đặt</strong> → <strong>Bạn đồng hành</strong> → <strong>Ngừng chia sẻ</strong>, qua cổng cam kết 60 giây như mọi luật nới khác. Người ấy nhận một tin cuối, rồi tên kênh bị xoá khỏi máy; link cũ không dùng lại được. Tin chưa gửi được thì nằm trong hàng đợi tối đa 48 giờ, quá hạn bị bỏ chứ không gửi dồn.</p>
           </div>
         </div>
       </section>
@@ -258,7 +275,7 @@ Get-DnsClientServerAddress -AddressFamily IPv4`}</code></pre>
       <section className="alt" id="camera-bai-tap">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">Camera bài tập · Android 3.25</p>
+            <p className="eyebrow">Camera bài tập · Android 3.26</p>
             <h2>Đếm động tác trên máy, không lưu hình ảnh</h2>
           </div>
           <div className="prose">
@@ -267,6 +284,34 @@ Get-DnsClientServerAddress -AddressFamily IPv4`}</code></pre>
             <p>Ảnh và kết quả nhận diện được xử lý ngay trên điện thoại, không gửi tới tác giả hay Google. Từ 3.20, bộ nhận diện là <strong>MediaPipe Pose Landmarker (Apache-2.0) chạy hoàn toàn cục bộ, không có telemetry</strong>; chống đẩy dùng góc 2D ở bên hông và ưu tiên khớp 3D khi nhìn chếch hoặc chính diện; hai nguồn giữ lịch sử riêng để không trộn góc khi đổi nhãn. Các bản 3.17–3.19 dùng Google ML Kit, SDK này có gửi số liệu sử dụng, hiệu năng, thông tin thiết bị/app và mã định danh kỹ thuật tới Google; chi tiết trong <a href="https://developers.google.com/ml-kit/terms">điều khoản ML Kit</a> và <a href="https://developers.google.com/ml-kit/android-data-disclosure">công bố dữ liệu SDK Android</a>. Giọng sửa tư thế dùng bộ đọc chữ có sẵn của máy (TTS), không gửi âm thanh đi.</p>
             <p>Bộ đếm chưa được kiểm chứng trên điện thoại thật. Góc đặt máy, thiếu sáng và khuất người có thể làm đếm sai; đây không phải công cụ đánh giá y khoa hay bảo đảm tư thế an toàn. Từ 3.19, khớp được làm mượt và giữ tối đa 400ms khi mất dấu thoáng qua; từ 3.21, khung xương overlay chiếu đúng hệ tọa độ khung nhìn và chống đẩy chỉ cần nửa người trên (vai, khuỷu tay, cổ tay, hông) với thân gần song song sàn. Từ 3.22, overlay vẽ đủ khớp của cả hai bên và chống đẩy đếm theo mỗi lần hạ đủ sâu rồi đẩy lên, không bắt buộc duỗi thẳng tay hết cỡ, có khoảng nghỉ 300ms để chống đếm lặp khi nảy người. Từ 3.23, chống đẩy giữ một luồng theo dõi thân trên khi chân khuất hoặc tay bị che thoáng qua; plank chấp nhận lệch tư thế vừa phải thay vì đòi một đường thẳng hoàn hảo. Từ 3.24, app đọc hướng cầm máy bằng cảm biến gia tốc (không cần quyền) và xoay khung hình cho thẳng trước khi nhận diện; máy gần nằm phẳng thì app ngừng đếm và nhắc dựng máy đứng hơn, máy không có cảm biến thì chạy như bản cũ. Ở góc bên hông, chống đẩy chỉ được tính khi vai thật sự hạ xuống, nên khớp tay nhận nhầm không tạo lần đếm giả. Từ 3.25, chống đẩy và plank được kiểm so với mặt sàn với ngưỡng nới rộng: chống đẩy cần vai hạ đủ so với chiều dài cả cánh tay và thân chỉ nghiêng nhẹ; plank cần thân gần song song sàn, cánh tay trên đủ đứng và hông không võng hay chổng quá mức. Sai tiêu chí thì app không đếm và hiện câu sửa, không khoá hay chặn gì. Đặt máy nghiêng làm số đo độ nghiêng thân lệch theo. Nới điều kiện đếm không có nghĩa tư thế đã được xác nhận an toàn. Phần này chạy trên máy và không thêm quyền nào.</p>
           </div>
+        </div>
+      </section>
+
+      <section id="nhac-tro-nang">
+        <div className="wrap">
+          <div className="head">
+            <p className="eyebrow">Nhắc bật Trợ năng · Android 3.26</p>
+            <h2>Tự mở khi mở khoá máy, và cái giá của nó</h2>
+            <p className="lede">Trợ năng tắt thì Kỷ luật không còn biết app nào đang mở, tức là bảo vệ hở. Từ 3.26, app tự mở lại sau khi bạn mở khoá máy để nhắc. Công tắc nằm ở <strong>Cài đặt</strong> → <strong>Quyền</strong> → <strong>Tự mở khi mở khoá máy</strong>, bật sẵn.</p>
+          </div>
+          <div className="grid three">
+            <div className="card">
+              <h3>Vì sao phải có thông báo nền</h3>
+              <p>Android không phát sự kiện mở khoá cho app khai báo sẵn trong manifest; muốn nghe thì phải có một tiến trình còn sống. Nên app chạy một service nền và Android buộc nó hiện thông báo <strong>Trợ năng đang tắt</strong>. Hai quyền thêm vào là <code>FOREGROUND_SERVICE</code> và <code>FOREGROUND_SERVICE_SPECIAL_USE</code>, cả hai đều cấp lúc cài, không hỏi lại. Thông báo tự mất khi bạn bật lại Trợ năng.</p>
+            </div>
+            <div className="card">
+              <h3>Không mở đè thứ gì</h3>
+              <p>App chỉ tự mở khi bảo vệ đang bật mà Trợ năng tắt, máy đã hết khoá, không có cuộc gọi đang nghe hay đang đổ chuông, và Kỷ luật không sẵn trên màn hình. Bấm sang màn hình Cài đặt thì app để bạn yên 5 phút. Chủ động tắt bảo vệ hoặc đang ở bước thiết lập đầu tiên thì không nhắc. Đây là lời nhắc, không phải lớp chặn: bạn vẫn bấm Về được ngay.</p>
+            </div>
+            <div className="card">
+              <h3>Tắt là hết</h3>
+              <p>Gạt công tắc, hoặc bấm <strong>Tắt nhắc</strong> ngay trên thông báo, là service dừng và thông báo biến mất. Không có receiver khởi động cùng máy, nên khởi động lại điện thoại là nhắc ngừng; nó chạy lại từ lần mở Kỷ luật kế tiếp. Máy hãng nào dọn nền gắt thì nhắc có thể bị dọn theo — mở app một lần là dựng lại.</p>
+            </div>
+          </div>
+          <p className="note warn">
+            <Icon name="alert" />
+            <span>Service này không chặn app, không đọc màn hình, không giữ chính sách hệ thống và không có đường nào tự khoá bạn ra ngoài. Nó chỉ mở lại chính Kỷ luật. Phần tự mở chưa được kiểm chứng trên điện thoại thật, vì dự án không chạy emulator hay adb.</span>
+          </p>
         </div>
       </section>
 

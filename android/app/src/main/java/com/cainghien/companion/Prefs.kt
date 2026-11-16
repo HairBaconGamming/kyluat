@@ -140,6 +140,11 @@ class Prefs(context: Context) {
         get() = store.getBoolean("uninstall_guard", false)
         set(value) = store.edit().putBoolean("uninstall_guard", value).apply()
 
+    /** Tự mở Kỷ luật sau khi mở khoá máy nếu Trợ năng đang tắt. Bật sẵn để máy đang hở được nhắc ngay. */
+    var unlockNudge: Boolean
+        get() = store.getBoolean("unlock_nudge", true)
+        set(value) = store.edit().putBoolean("unlock_nudge", value).apply()
+
     var onboardingDone: Boolean
         get() = store.getBoolean("onboarding_done", false)
         set(value) = store.edit().putBoolean("onboarding_done", value).apply()
@@ -155,6 +160,74 @@ class Prefs(context: Context) {
     var deviceName: String
         get() = store.getString("device_name", Build.MODEL) ?: Build.MODEL
         set(value) = store.edit().putString("device_name", value).apply()
+
+    /** Chuỗi ngày của riêng điện thoại, chốt lúc 0:00 trong [QuotaManager.resetIfNeeded]. */
+    var streakCount: Int
+        get() = store.getInt("streak_count", 0)
+        set(value) = store.edit().putInt("streak_count", value.coerceAtLeast(0)).apply()
+
+    var streakRescues: Int
+        get() = store.getInt("streak_rescues", 0)
+        set(value) = store.edit().putInt("streak_rescues", value.coerceIn(0, MAX_RESCUES)).apply()
+
+    var streakRun: Int
+        get() = store.getInt("streak_run", 0)
+        set(value) = store.edit().putInt("streak_run", value.coerceAtLeast(0)).apply()
+
+    var streakBest: Int
+        get() = store.getInt("streak_best", 0)
+        set(value) = store.edit().putInt("streak_best", value.coerceAtLeast(0)).apply()
+
+    var streakLastDate: String
+        get() = store.getString("streak_last_date", "") ?: ""
+        set(value) = store.edit().putString("streak_last_date", value).apply()
+
+    /** 14 ngày gần nhất, mỗi phần tử "yyyy-MM-dd:A|R|M|X". */
+    var streakHistory: String
+        get() = store.getString("streak_history", "") ?: ""
+        set(value) = store.edit().putString("streak_history", value).apply()
+
+    /** Ngày bị đánh dấu đã tắt bảo vệ. Bật lại trong ngày vẫn giữ dấu, nên ngày đó không được cứu. */
+    var protectionOffDay: String
+        get() = store.getString("protection_off_day", "") ?: ""
+        set(value) = store.edit().putString("protection_off_day", value).apply()
+
+    var protectionOffAtMs: Long
+        get() = store.getLong("protection_off_at", 0L)
+        set(value) = store.edit().putLong("protection_off_at", value).apply()
+
+    var buddyEnabled: Boolean
+        get() = store.getBoolean("buddy_enabled", false)
+        set(value) = store.edit().putBoolean("buddy_enabled", value).apply()
+
+    /** Tin cuối chưa đi xong thì giữ kênh lại để gửi cho bằng được rồi mới xoá. */
+    var buddyFarewell: Boolean
+        get() = store.getBoolean("buddy_farewell", false)
+        set(value) = store.edit().putBoolean("buddy_farewell", value).apply()
+
+    var buddyName: String
+        get() = store.getString("buddy_name", "") ?: ""
+        set(value) = store.edit().putString("buddy_name", value).apply()
+
+    var buddyQueue: String
+        get() = store.getString("buddy_queue", "") ?: ""
+        set(value) = store.edit().putString("buddy_queue", value).apply()
+
+    var buddyLog: String
+        get() = store.getString("buddy_log", "") ?: ""
+        set(value) = store.edit().putString("buddy_log", value).apply()
+
+    var buddyWarnDate: String
+        get() = store.getString("buddy_warn_date", "") ?: ""
+        set(value) = store.edit().putString("buddy_warn_date", value).apply()
+
+    var buddyLoosen: String
+        get() = store.getString("buddy_loosen", "") ?: ""
+        set(value) = store.edit().putString("buddy_loosen", value).apply()
+
+    var buddyLoosenUntilMs: Long
+        get() = store.getLong("buddy_loosen_until", 0L)
+        set(value) = store.edit().putLong("buddy_loosen_until", value).apply()
 
     fun clearLocalFocus() {
         localFocusEndMs = 0L

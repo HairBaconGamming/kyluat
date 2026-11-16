@@ -102,6 +102,8 @@ export default function Page() {
                     <li>Đã cài bản cũ thì cài đè được, dữ liệu giữ nguyên.</li>
                     <li>Lần mở đầu tiên có bộ thiết lập 5 bước; mở lại được từ <strong>Cài đặt</strong>.</li>
                     <li>Tự kiểm tra bản mới hằng ngày khi bạn để bật, tắt được trong <strong>Cài đặt</strong>.</li>
+                    <li>Từ 3.26 có thẻ <strong>chuỗi ngày kèm ngày cứu</strong> ở tab Hôm nay, <strong>Bạn đồng hành</strong> để chia sẻ tiến độ cho một người (tuỳ chọn, mặc định tắt), và widget <strong>Chuỗi ngày</strong> cho màn hình chính.</li>
+                    <li>Từ 3.26, khi bảo vệ bật mà Trợ năng tắt thì mở khoá máy là app tự mở để nhắc. Có một thông báo nền kèm nút <strong>Tắt nhắc</strong>; gạt công tắc <strong>Tự mở khi mở khoá máy</strong> trong <strong>Cài đặt</strong> → <strong>Quyền</strong> là dừng.</li>
                   </ul>
                 </div>
                 <div className="card">
@@ -130,6 +132,11 @@ export default function Page() {
                   <tr><th scope="col">Bản</th><th scope="col">Ngày</th><th scope="col">Thay đổi</th></tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td className="yes">Android 3.26</td>
+                    <td>16/11/2026</td>
+                    <td><strong>Bạn đồng hành, chuỗi có ngày cứu, widget màn hình chính và tự mở khi mở khoá máy.</strong> Thẻ chuỗi ở tab <strong>Hôm nay</strong>: một ngày đạt khi có điểm học và không tắt bảo vệ; giữ 7 ngày đạt liên tiếp được tặng 1 ngày cứu (giữ tối đa 2), lỡ ngày thì app tự dùng để chuỗi không gãy, hết ngày cứu mà lỡ thì chuỗi về 0. Ngày đã tắt bảo vệ không được cứu. <strong>Bạn đồng hành</strong> gửi tin qua <code>ntfy.sh</code> cho một người bạn chọn: lúc tắt bảo vệ hoặc nới luật, lúc chuỗi gãy hoặc dùng ngày cứu, tổng kết cuối ngày, và nhắc khoảng 21 giờ khi ngày sắp gãy. Không gửi tên ứng dụng, nội dung màn hình hay ảnh; người nhận không cần cài Kỷ luật. Kênh là công cộng nên ai có link đều đọc được — chỉ gửi riêng. Ngừng chia sẻ qua cổng cam kết 60 giây, người ấy nhận tin cuối rồi kênh bị xoá khỏi máy. Widget <strong>Chuỗi ngày</strong> hiện chuỗi, ngày cứu, phút mạng xã hội còn lại và điểm học; chạm để mở app. Khi bảo vệ đang bật mà Trợ năng tắt, <strong>mở khoá máy là app tự mở</strong> để nhắc (công tắc bật sẵn ở Cài đặt → Quyền), kèm thông báo nền "Trợ năng đang tắt" có nút <strong>Tắt nhắc</strong>; không mở đè cuộc gọi, không mở khi máy còn khoá, và để yên 5 phút sau khi bạn bấm sang màn hình Cài đặt. Thêm hai quyền cấp lúc cài là <code>FOREGROUND_SERVICE</code> và <code>FOREGROUND_SERVICE_SPECIAL_USE</code>; không có receiver khởi động cùng máy nên sau khi khởi động lại, nhắc chạy từ lần mở app kế tiếp. 195 unit test chạy trên JVM. Chưa kiểm chứng trên điện thoại thật.</td>
+                  </tr>
                   <tr>
                     <td className="yes">Android 3.25</td>
                     <td>15/11/2026</td>

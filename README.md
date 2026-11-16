@@ -1,6 +1,6 @@
 # Kỷ luật
 
-Kỷ luật là máy chặn xao nhãng gồm bốn phần: một tiến trình nền Python và PySide6 trên Windows, một DNS sinkhole local chặn tên miền, một app Android phủ màn khoá lên ứng dụng đang mở, và trang web hướng dẫn cùng tải về viết bằng Next.js. Mã nguồn ở [github.com/HairBaconGamming/kyluat](https://github.com/HairBaconGamming/kyluat); nơi duy nhất phát hành bản dùng được là [GitHub Releases v1.0](https://github.com/HairBaconGamming/kyluat/releases/tag/v1.0). Trang web chưa có URL công khai, nó mới chạy nội bộ bằng `npm run dev` và chờ được deploy từ repo này.
+Kỷ luật là máy chặn xao nhãng gồm bốn phần: một tiến trình nền Python và PySide6 trên Windows, một DNS sinkhole local chặn tên miền, một app Android phủ màn khoá lên ứng dụng đang mở, và trang web hướng dẫn cùng tải về viết bằng Next.js. Mã nguồn ở [github.com/HairBaconGamming/kyluat](https://github.com/HairBaconGamming/kyluat); nơi duy nhất phát hành bản dùng được là [GitHub Releases v1.0](https://github.com/HairBaconGamming/kyluat/releases/tag/v1.0). Trang web hướng dẫn và tải về chạy ở [kyluat.vercel.app](https://kyluat.vercel.app), deploy từ repo này.
 
 ![Màn hình Hôm nay trên Windows](web/public/assets/img/desktop-hom-nay.png)
 
@@ -20,6 +20,9 @@ Kỷ luật là máy chặn xao nhãng gồm bốn phần: một tiến trình n
 | Tắt hẳn bảo vệ | màn Nâng cao, gõ lại đoạn cam kết và chờ 60 giây |
 | Chặn trang web | chỉ trên Windows, theo tên miền, tính cả trang con, chỉ trong giờ tập trung |
 | Chặn nội dung 18+ | hơn 200.000 tên miền (nhập từ BlockNSFW, MIT), chạy suốt ngày đêm trên cả Windows và Android, không phụ thuộc giờ tập trung; thêm lớp nhận diện ảnh tuỳ chọn, chạy cục bộ bằng mô hình Déchaîner (Apache-2.0) |
+| Chuỗi ngày trên Android | một ngày đạt khi có điểm học và không tắt bảo vệ ngày đó; 7 ngày đạt liên tiếp tặng 1 ngày cứu, giữ tối đa 2; lỡ ngày thì tự dùng ngày cứu, hết ngày cứu mà lỡ thì chuỗi về 0; ngày đã tắt bảo vệ không được cứu |
+| Bạn đồng hành trên Android | tuỳ chọn, mặc định tắt; gửi tin qua `ntfy.sh` cho một người được mời: tắt bảo vệ/nới luật, chuỗi gãy hoặc dùng ngày cứu, tổng kết cuối ngày, nhắc lúc 21 giờ; ngừng chia sẻ phải qua cổng 60 giây và luôn gửi một tin cuối |
+| Nhắc bật Trợ năng trên Android | bảo vệ bật mà Trợ năng tắt thì mở khoá máy là app tự mở; công tắc bật sẵn, kèm thông báo nền có nút tắt; không mở đè cuộc gọi, không mở khi máy còn khoá |
 
 Danh sách app bị chặn không tự sinh ra. Máy không tự đoán cái nào gây nghiện.
 
@@ -29,7 +32,7 @@ Bản phát hành có ba file trên GitHub Releases:
 
 - `KYLUAT-Setup-v1.9.exe` cho Windows 10 và 11 bản 64-bit. Bộ cài đặt vào `%LOCALAPPDATA%\Programs\Kyluat`, không đòi quyền quản trị, có lối tắt Start Menu và gỡ qua Add or remove programs.
 - `KYLUAT-windows-x64-v1.9.zip` cùng bản, cho ai muốn giải nén rồi chạy mà không cài gì.
-- `kyluat-android-v3.25.apk` cho Android 8.0 trở lên. Cài thủ công, không lên CH Play, ký bằng key phát hành riêng.
+- `kyluat-android-v3.26.apk` cho Android 8.0 trở lên. Cài thủ công, không lên CH Play, ký bằng key phát hành riêng.
 
 File exe chưa có chữ ký số, nên SmartScreen cảnh báo một lần: chọn More info rồi Run anyway sau khi đã so SHA-256 ghi trong trang release. Xem mục "Vì sao không phải virus" bên dưới để biết app thay đổi những gì trên máy.
 
@@ -42,6 +45,7 @@ Máy tính và điện thoại nói chuyện với nhau qua Wi-Fi nội bộ, m�
 - `enforcer/` chạy trên Windows. Tiến trình nền kiểm tra mỗi 3 giây và tắt tiến trình thuộc danh sách chặn trong giờ tập trung. Lần mở đầu tiên có `SetupDialog` sáu bước để chọn app, web, lịch, mục tiêu và tuỳ chọn chặn web; mở lại từ Cài đặt, thay đổi nới lỏng vẫn xếp hàng 24 giờ như luật cũ.
 - `android/` chạy trên Android. Màn khoá chỉ là một lớp phủ hình ảnh do `WindowManager.addView` với cửa sổ `TYPE_APPLICATION_OVERLAY` vẽ lên, còn AccessibilityService chỉ báo về app nào đang ở phía trước (chỉ sự kiện đổi cửa sổ, không theo dõi chạm/cuốn/gõ phím, không đọc nội dung). Lớp phủ không lấy focus, không đổi chính sách hệ thống; mặc định nó không đọc nội dung màn hình. Việc đọc màn hình chỉ xảy ra khi bạn bật riêng **Chặn ảnh 18+ trên màn hình**. Nút "Dùng app khác" trên màn khoá luôn còn để về màn hình chính; thu hồi quyền Trợ năng là app dừng chặn ngay. Riêng bộ lọc 18+ là một `VpnService` tự chọn, chỉ nhận DNS, tắt được bằng một chạm; không bật thì máy không đổi gì. Bước cản gỡ cài đặt là Device Admin tuỳ chọn, mặc định tắt, không giữ policy nào và luôn tắt được trong Cài đặt hệ thống; app không dùng Device Owner.
 - Android có `OnboardingActivity` năm bước ở lần mở đầu tiên: hai quyền cốt lõi bắt buộc, chọn app, quỹ và gym, tuỳ chọn ghép máy tính và lọc 18+; mở lại từ Cài đặt.
+- `NudgeService` là một foreground service `specialUse` chỉ chạy khi bảo vệ bật mà Trợ năng tắt: nó đăng ký động `ACTION_USER_PRESENT`/`ACTION_SCREEN_ON` (hai intent này Android không phát cho receiver khai trong manifest) rồi mở `MainActivity`. Quyền phủ màn hình có sẵn là ngoại lệ hợp lệ cho phép mở activity từ nền. Thêm hai quyền cấp lúc cài `FOREGROUND_SERVICE` và `FOREGROUND_SERVICE_SPECIAL_USE`, không có BootReceiver.
 - Tự cập nhật trên Android đọc release công khai trên GitHub mỗi ngày khi được bật, chỉ nhận file `kyluat-android-v*.apk` của repo và để Android kiểm chữ ký trước khi cài.
 - Ghép nối: máy tính sinh mã 6 số và QR, hết hạn sau 5 phút, sai 5 lần thì phải lấy mã mới. Server chỉ lắng nghe trong mạng nội bộ, cổng 8766. Key nằm trong Android Keystore.
 
@@ -79,7 +83,7 @@ Bốn ràng buộc fail-open, vì một đường hầm lỗi có thể làm m�
 - Thông báo đang chạy có nút **Tắt bộ lọc**, và màn **Tắt bảo vệ** cũng dừng đường hầm trong một lần chạm. Luật trên Android tắt ngay, không chờ 24 giờ: lớp bảo vệ trên máy cầm tay phải luôn tắt được.
 - Cần Android 8.1 (API 27) trở lên vì `setBlocking(false)` có từ đó. Dưới 8.1, `MainActivity` ẩn công tắc (kèm lý do trong dòng phụ) và `begin()` từ chối mở đường hầm, thay vì dựng một VPN chiếm toàn bộ traffic rồi rơi mạng.
 
-Codec, bộ kiểm tra cập nhật và phần chia vùng ảnh đã kiểm chứng bằng 16 unit test trên JVM; hành vi trên máy thật thì chưa, vì dự án không chạy emulator hay adb.
+Codec, bộ kiểm tra cập nhật, phần chia vùng ảnh, luật chuỗi ngày, định dạng tin Bạn đồng hành và điều kiện nhắc mở khoá đã kiểm chứng bằng 195 unit test trên JVM; hành vi trên máy thật thì chưa, vì dự án không chạy emulator hay adb.
 
 ### Nhận diện ảnh 18+ (tuỳ chọn)
 
@@ -92,7 +96,31 @@ DNS không thấy được nội dung bên trong một trang hay một video đ�
 
 Mô hình lấy từ [Déchaîner](https://github.com/warleysr/dechainer), giấy phép Apache-2.0; văn bản giấy phép đi kèm ở `enforcer/data/NOTICE-nsfw-model.txt` và được đóng gói vào cả APK lẫn bản Windows. `Kyluat-cli.exe adult visual` nạp thử mô hình và chấm một ảnh xám, dùng để kiểm tra bản cài mà không cần nội dung thật.
 
-Phần này có trong bản phát hành Windows 1.9 và Android 3.25.
+Phần này có trong bản phát hành Windows 1.9 và Android 3.26.
+
+### Chuỗi ngày, ngày cứu và widget
+
+`Streak.kt` không import class Android nào, nên toàn bộ luật chuỗi chạy trên JVM trong unit test. Một ngày đạt (`A`) khi có điểm học và không tắt bảo vệ; ngày tắt bảo vệ (`X`) không được cứu kể cả khi còn ngày cứu và có điểm. Giữ 7 ngày đạt liên tiếp (`RESCUE_EVERY`) thì tặng 1 ngày cứu, trần 2 (`MAX_RESCUES`); ngày lỡ dùng 1 ngày cứu (`R`) giữ chuỗi nhưng đưa nhịp liên tiếp về 0; hết ngày cứu mà lỡ (`M`) thì chuỗi về 0.
+
+Ngày được chốt ngay trong `QuotaManager.resetIfNeeded()`, trước khi số liệu ngày cũ bị xoá, nên chuỗi vẫn chốt đúng kể cả khi bảo vệ đang tắt và accessibility service không chạy. Khoảng trống nhiều ngày được chốt lại từng ngày một (`streakCloseGap`); quá 60 ngày (`STREAK_GAP_LIMIT`) thì chuỗi đặt lại thay vì duyệt cả nghìn ngày. Lịch sử giữ 14 ngày gần nhất dạng `yyyy-MM-dd:A|R|M|X`, và widget đọc lại từ đúng chuỗi đó.
+
+`StreakWidget` là `AppWidgetProvider` với hai layout: bản đầy đủ hai cột khi launcher báo rộng từ 200dp, bản một cột khi hẹp hơn; launcher chưa báo kích thước thì dùng bản đầy đủ. Widget làm mới mỗi 30 phút theo `updatePeriodMillis`, cộng thêm mỗi lần app mở, mỗi nhịp service và mỗi lần đổi trạng thái bảo vệ, có chặn tần suất 60 giây để không spam `RemoteViews`.
+
+### Bạn đồng hành
+
+Kênh là một topic `ntfy.sh` — không máy chủ riêng, không tài khoản, không quyền mới. Topic sinh bằng `SecureRandom` (24 ký tự, bảng chữ cái base32 để không lẫn chữ hoa/thường và số dễ nhầm) và lưu trong Android Keystore qua `SecureStore`, vì ai có topic là đọc được tin. Hàng đợi và nhật ký tin nằm trong `Prefs` dạng văn bản thuần để hook chốt ngày trong `QuotaManager` không cần `Context`.
+
+`Buddy.kt` tách phần thuần (tên hiển thị, hàng đợi, gom tin nới luật, câu chữ) khỏi phần mạng, nên toàn bộ định dạng tin test được trên JVM. Tin nới luật được gom trong 60 giây rồi gửi một tin duy nhất theo thứ tự cố định, thay vì mỗi công tắc một tin. Hàng đợi trần 20 tin, TTL 48 giờ, mỗi lần gửi tối đa 5 tin với timeout 5s/6s trên một executor riêng — mạng chậm không được làm chậm đồng bộ máy tính.
+
+Bốn nhóm tin: tắt bảo vệ/nới luật (priority cao), chuỗi gãy hoặc dùng ngày cứu, tổng kết cuối ngày, và nhắc lúc 21 giờ khi ngày sắp gãy mà chưa đạt và đã hết ngày cứu. Không tên ứng dụng, không nội dung màn hình, không ảnh. **Ngừng chia sẻ** đi qua cổng 60 giây với `PURPOSE_BUDDY` (không mở khoá chỉnh luật), luôn xếp một tin cuối, và chỉ xoá topic khi hàng đợi đã cạn — mất mạng thì tin cuối vẫn được gửi ở lần có mạng kế tiếp. Mời lại thì tái dùng topic cũ chứ không âm thầm bỏ rơi người đang nhận tin.
+
+### Nhắc bật Trợ năng
+
+Trợ năng tắt thì app không còn tiến trình nào sống, mà `ACTION_USER_PRESENT`/`ACTION_SCREEN_ON`/`ACTION_SCREEN_OFF` đều chỉ tới được receiver đăng ký động. Nên `NudgeService` giữ một foreground service để nghe, và Android buộc nó hiện thông báo. Đó là toàn bộ cái giá: hai quyền cấp lúc cài và một thông báo `IMPORTANCE_LOW` có nút **Bật Trợ năng** và **Tắt nhắc**.
+
+`nudgeShouldOpen()` là hàm thuần, thiếu một điều kiện là không mở: công tắc bật, bảo vệ bật, Trợ năng tắt, đã qua thiết lập đầu tiên, máy hết khoá, không có cuộc gọi (`AudioManager.mode` khác `MODE_IN_CALL`/`MODE_IN_COMMUNICATION`/`MODE_RINGTONE`), `MainActivity` không đang hiện, quá 15 giây từ lần tự mở trước, và quá 5 phút từ lúc app bàn giao sang màn hình quyền (`Apps.openPermissionSettings` ghi mốc này cho cả bảy chỗ mở Cài đặt). Đọc không được trạng thái khoá hay cuộc gọi thì coi như đang khoá/đang gọi: thà không nhắc còn hơn mở đè.
+
+Lối thoát: gạt công tắc hoặc bấm **Tắt nhắc** là `stopForeground` + `stopSelf`; bật lại Trợ năng thì `onServiceConnected` gọi `sync(false)`; tắt bảo vệ thì `turnOffProtection` gọi `sync(false)`. Service tự kiểm lại mỗi 60 giây nên không nằm lại khi trạng thái đổi ở nơi khác. `START_STICKY` để sống sót khi bị dọn nền, nhưng không có BootReceiver nên khởi động lại máy là nhắc ngừng tới lần mở app kế tiếp. Mở activity từ nền hợp lệ vì app đã có quyền phủ màn hình, là một ngoại lệ được AOSP ghi nhận trong `BackgroundActivityStartController`.
 
 ## Chạy từ mã nguồn
 
@@ -134,7 +162,7 @@ pytest
 
 86 test, chạy được mà không cần quyền Administrator và không đụng tới hệ thống thật. `tests/test_proc_gate.py` giữ hai chuyện: mọi lời gọi tiến trình con trong `enforcer/` phải đi qua `enforcer/proc.py`, và cửa đó vẫn chạy được khi tiến trình không có console hoặc bị mất stdin. `tests/test_packaging_entry.py` đọc luôn header PE của hai file exe đã build để chắc `Kyluat.exe` là subsystem GUI. `tests/test_turn_off.py` kẹp hai nhánh của lệnh tắt bảo vệ: chưa từng đổi DNS thì không đòi quyền admin, còn đổi rồi mà khôi phục thất bại thì từ chối gỡ và bật lại task để máy không mất mạng. `tests/test_net_failopen.py` chốt từng cửa từng để máy chết mạng hôm 03/11/2026: không đường nào được trả DNS về loopback, uninstall cứu máy cả khi DB mất backup, turn-off nhìn card mạng thay vì tin DB, repair không được trỏ DNS về sinkhole chết, và status/doctor phải in lời cảnh báo. `tests/test_bootstrap.py` giữ cửa khởi động: chạy nhầm bản Python thì app phải nói rõ thiếu gì và nên dùng trình nào, daemon không nạp được module thì ghi `data/startup.log` và chỉ hiện hộp thoại một lần mỗi giờ. `tests/test_adult_list.py` giữ định dạng danh sách 18+ và so từng byte với file asset của Android.
 
-Codec DNS, bộ kiểm tra cập nhật và phần chia vùng ảnh của Android có 16 unit test chạy trên JVM, không cần thiết bị:
+Android có 195 unit test chạy trên JVM, không cần thiết bị:
 
 ```bash
 cd android
@@ -180,7 +208,7 @@ cd android
 ./gradlew :app:assembleRelease
 ```
 
-`applicationId` là `com.cainghien.companion`, `minSdk` 26, `versionCode` 30 tương ứng `versionName` 3.25. APK build ra nằm ở `android/app/build/` và không được commit.
+`applicationId` là `com.cainghien.companion`, `minSdk` 26, `versionCode` 31 tương ứng `versionName` 3.26. APK build ra nằm ở `android/app/build/` và không được commit.
 
 Bản phát hành phải ký bằng key riêng, không dùng chữ ký debug: APK ký debug là loại Play Protect chặn nặng nhất vì mọi máy Android SDK đều có chung con `CN=Android Debug`. `android/app/build.gradle.kts` đọc `kyluat.storeFile`, `kyluat.storePassword`, `kyluat.keyAlias`, `kyluat.keyPassword` từ `android/local.properties` (file này đã gitignore), hoặc từ biến môi trường `KYLUAT_STOREFILE`, `KYLUAT_STOREPASSWORD`, `KYLUAT_KEYALIAS`, `KYLUAT_KEYPASSWORD` khi build ở máy khác. Chạy `assembleRelease` mà thiếu bốn dòng đó thì Gradle báo lỗi ngay thay vì âm thầm xuất ra bản unsigned.
 
@@ -235,11 +263,13 @@ App này là phần mềm chặn xao nhãng nên phải đụng vào hệ thốn
 | Đọc pixel màn hình để nhận diện ảnh | chỉ khi bật **Chặn ảnh 18+**, mặc định tắt | tắt công tắc là dừng ngay; không có ảnh nào được lưu |
 | Camera đếm bài tập trên Android | chỉ sau khi cấp quyền và bấm Bắt đầu trong màn bài tập | Dừng, rời màn hoặc khoá máy đều tắt camera; không lưu ảnh/video |
 | Quyền quản lý thiết bị trên Android | chỉ khi bật **Chặn gỡ cài đặt**, mặc định tắt | tắt trong Cài đặt → Bảo mật → Quản lý thiết bị, hoặc màn Tắt bảo vệ |
+| Service nền + thông báo **Trợ năng đang tắt** trên Android | chỉ khi bảo vệ bật mà Trợ năng tắt; công tắc **Tự mở khi mở khoá máy** bật sẵn từ 3.26 | bật lại Trợ năng, gạt công tắc, hoặc nút **Tắt nhắc** trên thông báo; không có BootReceiver |
+| Kênh tin trên `ntfy.sh` | chỉ khi tự tạo lời mời **Bạn đồng hành**, mặc định tắt | **Ngừng chia sẻ** qua cổng 60 giây; tin cuối gửi xong thì xoá topic khỏi Keystore |
 | Lối tắt Start Menu và màn hình nền | chạy bộ cài | bộ gỡ xóa cả hai |
 
 App không sửa file `hosts`, không cài service hay driver, không chạm kernel, không đọc file ảnh hay tài liệu, không keylogger. Nó ghi nhận tên tiến trình và tiêu đề cửa sổ đang mở để biết app nào đang chạy, và ghi tên miền bị chặn vào SQLite; tên miền không bị chặn không được ghi lại. Đường hầm VPN trên Android không giữ nội dung truy vấn: packet chỉ đi qua bộ nhớ trong lúc trả lời, không ghi ra file nào. Khi bật nhận diện ảnh, ảnh màn hình chỉ tồn tại trong bộ nhớ của tiến trình trong lúc chấm điểm, không ghi ra đĩa và không gửi lên mạng.
 
-Mạch mạng đi ra ngoài gồm DNS và kiểm tra/cập nhật bản mới; từ 3.20 bộ đếm bài tập không gửi gì đi. Trên Windows, khi chặn web đang bật, sinkhole hỏi `1.1.1.1` và `8.8.8.8` cho tên miền không bị chặn, đổi sang `94.140.14.14` và `94.140.14.15` khi luật 18+ bật. Trên Android, bộ lọc 18+ gửi đúng câu hỏi DNS tới hai địa chỉ AdGuard đó; khi tự kiểm tra bản mới đang bật, app đọc danh sách phát hành công khai trên `api.github.com` mỗi ngày và chỉ tải APK của repo này khi bạn bấm Cập nhật. Không có máy chủ của tác giả. Bộ đếm bài tập từ 3.20 dùng MediaPipe Pose Landmarker (Apache-2.0) chạy hoàn toàn trên máy, không telemetry; các bản 3.17–3.19 dùng ML Kit có gửi số liệu kỹ thuật tới Google, ảnh và kết quả nhận diện không gửi. Ghép nối điện thoại dùng mDNS và cổng 8766 trong mạng nội bộ.
+Mạch mạng đi ra ngoài gồm DNS và kiểm tra/cập nhật bản mới; từ 3.20 bộ đếm bài tập không gửi gì đi. Trên Windows, khi chặn web đang bật, sinkhole hỏi `1.1.1.1` và `8.8.8.8` cho tên miền không bị chặn, đổi sang `94.140.14.14` và `94.140.14.15` khi luật 18+ bật. Trên Android, bộ lọc 18+ gửi đúng câu hỏi DNS tới hai địa chỉ AdGuard đó; khi tự kiểm tra bản mới đang bật, app đọc danh sách phát hành công khai trên `api.github.com` mỗi ngày và chỉ tải APK của repo này khi bạn bấm Cập nhật. Không có máy chủ của tác giả. Bộ đếm bài tập từ 3.20 dùng MediaPipe Pose Landmarker (Apache-2.0) chạy hoàn toàn trên máy, không telemetry; các bản 3.17–3.19 dùng ML Kit có gửi số liệu kỹ thuật tới Google, ảnh và kết quả nhận diện không gửi. Ghép nối điện thoại dùng mDNS và cổng 8766 trong mạng nội bộ. Từ 3.26, nếu bật **Bạn đồng hành** thì app POST tin tới `https://ntfy.sh/` — máy chủ công cộng của bên thứ ba, không phải của tác giả, mặc định tắt; ntfy thấy IP của điện thoại và nội dung tin, app không gửi thêm mã thiết bị nào. Topic là kênh công cộng nên ai biết tên kênh đều đọc được tin; tên kênh nằm trong Android Keystore và bị xoá khi ngừng chia sẻ.
 
 File chưa mua chứng chỉ chữ ký số nên SmartScreen báo "Unknown publisher", và PyInstaller là định dạng hay bị ăn báo nhầm. Muốn tự kiểm:
 
@@ -256,7 +286,7 @@ Cùng nội dung này, viết cho người dùng cuối, ở `/an-toan` trên tr
 
 Lịch sử chặn, check-in và luật đang chạy nằm trong `data\enforcer.db`, một file SQLite duy nhất trên máy bạn, xoá được. Tự động backup giữ 7 bản gần nhất trong `data\backups\`. Dữ liệu không mã hoá: ai mở được máy bạn thì đọc được lịch sử, và token ghép nối cũng nằm trong file đó.
 
-Không có tài khoản. File phát hành để trên GitHub Releases. Bản Android có thể hỏi GitHub mỗi ngày để xem bản mới; tắt trong Cài đặt → Cập nhật. Android 3.25 dùng MediaPipe Pose Landmarker (Apache-2.0): ảnh camera và kết quả tư thế xử lý tại máy, không gửi số liệu đi đâu; các bản 3.17–3.19 dùng Google ML Kit có gửi số liệu kỹ thuật tới Google theo [công bố dữ liệu ML Kit](https://developers.google.com/ml-kit/android-data-disclosure).
+Không có tài khoản. File phát hành để trên GitHub Releases. Bản Android có thể hỏi GitHub mỗi ngày để xem bản mới; tắt trong Cài đặt → Cập nhật. Android 3.26 dùng MediaPipe Pose Landmarker (Apache-2.0): ảnh camera và kết quả tư thế xử lý tại máy, không gửi số liệu đi đâu; các bản 3.17–3.19 dùng Google ML Kit có gửi số liệu kỹ thuật tới Google theo [công bố dữ liệu ML Kit](https://developers.google.com/ml-kit/android-data-disclosure).
 
 **Tập với camera:** vào Hôm nay → Buổi tập → Tập với camera, chọn bài rồi bấm Bắt đầu. Màn tập toàn màn hình, app tự nhận góc nhìn bên hông, chính diện hoặc chếch 45°; chống đẩy dùng góc 2D ở bên hông và ưu tiên khớp 3D khi nhìn chếch hoặc chính diện; hai nguồn giữ lịch sử riêng để không trộn góc khi đổi nhãn, mô hình MediaPipe Pose Landmarker giấy phép Apache-2.0 đóng gói trong APK; khớp được làm mượt, giữ tối đa 400ms khi mất dấu thoáng qua, và nhãn góc chỉ đổi sau 600ms ổn định. Squat không cần thấy tay và đo được góc chính diện bằng độ hạ hông; plank cần góc bên hông hoặc chếch 45° và thấy cả chân. Chống đẩy từ 3.21 chỉ cần vai, khuỷu tay, cổ tay và hông: đặt máy gần bên hông thấy nửa người trên vẫn đếm được, và đếm được cả góc chính diện khi có khớp 3D; thân phải gần song song sàn để không đếm nhầm động tác khác. Từ 3.22, overlay vẽ đủ khớp của cả hai bên và chống đẩy đếm mỗi lần hạ đủ sâu rồi đẩy lên, không bắt buộc duỗi thẳng tay hết cỡ, có khoảng nghỉ 300ms chống đếm lặp khi nảy người. Từ 3.23, chống đẩy dùng một bộ lọc thân trên xuyên suốt dù chân khuất, chấp nhận tay bị che thoáng qua và biên độ từ 30° thay vì 35°. Plank chấp nhận hông/gối hơi lệch và khuỷu tay không đúng vuông góc; vẫn loại tư thế đứng, gập quá mức và tay duỗi thẳng. Từ 3.24, app đọc hướng cầm máy bằng cảm biến (không cần quyền) và xoay khung hình cho thẳng trước khi nhận diện, nên đặt máy nằm ngang khi đã khoá xoay màn hình vẫn nhận đúng tư thế; máy gần nằm phẳng thì app ngừng đếm và nhắc dựng máy đứng hơn. Ở góc bên hông, chống đẩy được tính khi khuỷu tay gập tới 125° và vai hạ ít nhất 5% chiều dài tay, nên khớp tay nhảy trong khi vai đứng yên không tạo lần đếm giả; góc chếch/chính diện vẫn cần khớp 3D gập tới 100°. Từ 3.25, chống đẩy và plank được kiểm so với mặt sàn với ngưỡng nới rộng. Ở đáy mỗi nhịp chống đẩy, vai phải hạ ít nhất 8% chiều dài cả cánh tay ở mọi góc nhìn (3.24 là 5% và chỉ ở góc bên hông), và đường vai–hông nghiêng không quá 35° so với sàn. Plank đo so với đường khuỷu tay–cổ chân: thân vai–cổ chân nghiêng không quá 25°, cánh tay trên tạo với sàn ít nhất 40°, hông cao 0,3–1,6 lần độ cao vai. Sai tiêu chí thì không đếm và hiện câu sửa; khớp tay nhảy trong khi vai đứng yên thì không đếm và không nhắc. Đặt máy nghiêng làm số đo độ nghiêng thân lệch theo. Replay dữ liệu LIVE_STREAM đếm app_test 4/4 (đúng thời điểm từng lần), pushup 4/4, pushup5 4/4, pushup4 2/2, pushup2 76/76 và pushup3 87/86 (còn lệch một lần); squat 7/7 và plank 11 giây. Camera là quyền tuỳ chọn, không xin micro; mô hình đóng gói trong APK, không lưu ảnh/video. Đặt máy cố định; squat và plank thấy đủ vai, hông, gối và mắt cá chân, chống đẩy chỉ cần tới hông. 3 chống đẩy = 1 điểm; 5 squat = 1 điểm; mỗi 10 giây plank cẳng tay đúng tư thế = 1 điểm. Mất tư thế bỏ phần chưa đủ 10 giây, không trừ điểm đã nhận. Khi tư thế chưa ổn, màn hình hiện câu sửa và có thể đọc bằng giọng tiếng Việt qua bộ đọc chữ có sẵn của máy (nút loa để tắt, không gửi âm thanh đi); máy thiếu giọng thì chỉ còn chữ. Dừng camera, rời màn (kể cả chọn app khác trong chia đôi màn hình), xoay máy, khoá máy hoặc lỗi nhận diện đều ngừng tính; từ chối quyền không ảnh hưởng phần khác. Điểm camera chỉ cộng trên điện thoại và không cộng chồng với thời gian app gym. Khi đang tập, bảng đếm thu thành thanh mỏng để không che bàn chân và khung xương; chạm thanh để mở lại bảng đầy đủ. Với squat/plank, nếu bàn chân vẫn khuất sau bảng, app hiện và đọc câu nhắc đặt máy xa hơn hoặc nâng camera; chống đẩy không cần đưa chân vào khung. Bộ đếm chưa được kiểm chứng trên thiết bị thật, có thể sai khi thiếu sáng hoặc khuất người.
 
@@ -270,6 +300,8 @@ Không có tài khoản. File phát hành để trên GitHub Releases. Bản And
 - DNS chỉ chặn được tên miền. Nội dung 18+ nằm trong YouTube hoặc trong một trang được phép, hoặc trình duyệt tự bật DoH, thì không đi qua bộ lọc. Nút **Kiểm tra chặn thử** và `adult test` chỉ xác nhận lớp DNS đang chặn tên mẫu, không xác nhận nội dung bên trong trang.
 - Lớp nhận diện ảnh là tuỳ chọn, có thể nhận nhầm và chưa được kiểm chứng với nội dung thật trên thiết bị. Trên Windows nó chỉ nhìn cửa sổ trình duyệt đang phía trước; trên Android cần Android 11 trở lên và quyền Trợ năng, và chỉ thấy màn hình đang hiển thị. Nó không thay thế được luật DNS.
 - APK chỉ đóng gói thư viện ARM (`arm64-v8a` và `armeabi-v7a`) cho điện thoại thật; máy ảo x86 không cài được bản này. Bộ thiết lập lần đầu, tự cập nhật và bước cản gỡ cài đặt cũng mới kiểm bằng unit test, ảnh chụp Qt và cơ sở dữ liệu tạm, chưa chạy trọn trên thiết bị thật. Luồng xin quyền Administrator của bản Windows chưa được bấm thử trong phiên phát hành này.
+- Nhắc bật Trợ năng cần một thông báo nền và không tự chạy lại sau khi khởi động điện thoại: phải mở Kỷ luật một lần. Máy hãng nào dọn nền gắt có thể dọn mất service. Việc tự mở activity từ nền, thẻ chuỗi, widget và kênh ntfy đều chưa kiểm chứng trên máy thật.
+- Kênh Bạn đồng hành là kênh công cộng trên `ntfy.sh`: ai có link đều đọc được tin, không có mật khẩu. Tin không tới được nếu máy chủ đó chặn hoặc điện thoại mất mạng; hàng đợi giữ tối đa 48 giờ rồi bỏ. Widget có thể không vừa ô 1 hàng của vài launcher.
 
 ## Giấy phép và bảo hành
 

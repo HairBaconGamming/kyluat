@@ -29,6 +29,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Calendar
 import java.util.concurrent.Executors
 
 class FocusAccessibilityService : AccessibilityService() {
@@ -51,6 +52,11 @@ class FocusAccessibilityService : AccessibilityService() {
     private var lastUsageTick = 0L
     private var lastToast = 0L
     private val executor = Executors.newSingleThreadExecutor()
+
+    /** Luồng riêng cho tin người đồng hành: gửi chậm hay lỗi cũng không được làm chậm đồng bộ máy tính. */
+    private val buddyNet = Executors.newSingleThreadExecutor()
+    private var lastBuddyFlush = 0L
+    private var lastWidgetDate = ""
     private var visualScanner: Any? = null
 
     private var neverBlocked: Set<String> = emptySet()
@@ -150,6 +156,8 @@ class FocusAccessibilityService : AccessibilityService() {
         // lượng sự kiện lớn làm service bị coi là không phản hồi và Android tắt luôn Trợ năng.
         try {
             updateRuntimeFocus()
+            // Trợ năng vừa bật lại thì hết việc để nhắc: dẹp service nền và thông báo của nó.
+            NudgeService.sync(this, false)
             Toast.makeText(this, "Kỷ luật đã bật bảo vệ", Toast.LENGTH_SHORT).show()
             evaluate()
         } catch (error: Exception) {
@@ -200,11 +208,50 @@ class FocusAccessibilityService : AccessibilityService() {
                     finishGym()
                     removeGymPill()
                     cancelGymNotification()
+                    // Bảo vệ tắt thì ngày vẫn phải chốt, để chuỗi ghi đúng ngày đã tắt.
+                    quota.resetIfNeeded()
                 }
+                buddyTick()
             } catch (error: Exception) {
                 removeOverlay()
             }
             handler.postDelayed(this, 5000)
+        }
+    }
+
+    /**
+     * Nhịp 5 giây cho phần người đồng hành và widget: chỉ ghi prefs và gọi mạng trên luồng riêng,
+     * không bao giờ ném lỗi ra ngoài làm chết tiến trình Trợ năng.
+     */
+    private fun buddyTick() {
+        try {
+            val now = System.currentTimeMillis()
+            Buddy.flushLoosen(prefs, now)
+            if (prefs.buddyEnabled || prefs.buddyFarewell) {
+                if (prefs.buddyEnabled) {
+                    val secondsToReset = quota.secondsUntilReset(now)
+                    val view = Streak.view(prefs, quota.pointsToday(), now, secondsToReset)
+                    Buddy.maybeWarn(
+                        prefs, view, Streak.today(now), (secondsToReset + 3599) / 3600,
+                        Calendar.getInstance().get(Calendar.HOUR_OF_DAY), now,
+                    )
+                }
+                val elapsed = SystemClock.elapsedRealtime()
+                if (elapsed - lastBuddyFlush >= 20_000L) {
+                    lastBuddyFlush = elapsed
+                    buddyNet.execute {
+                        try {
+                            Buddy.flush(this, prefs)
+                        } catch (error: Exception) {
+                        }
+                    }
+                }
+            }
+            val today = Streak.today(now)
+            val newDay = today != lastWidgetDate
+            lastWidgetDate = today
+            StreakWidget.refresh(this, force = newDay)
+        } catch (error: Exception) {
         }
     }
 
@@ -293,6 +340,7 @@ class FocusAccessibilityService : AccessibilityService() {
     /** Báo cho người dùng biết lần vừa rồi đổi được bao nhiêu điểm học và bao nhiêu phút lướt. */
     private fun announcePoints(label: String, points: Int) {
         val bonus = quota.bonusMinutes()
+        StreakWidget.refresh(this)
         handler.post {
             try {
                 val tail = if (bonus > 0) " · quỹ hôm nay +$bonus phút" else ""
@@ -938,7 +986,16 @@ class FocusAccessibilityService : AccessibilityService() {
         cancelGymNotification()
         network.shutdownNow()
         executor.shutdownNow()
+        buddyNet.shutdownNow()
         closeVisualScanner()
+        // Trợ năng sắp mất: dựng nhắc ngay để lần mở khoá kế tiếp vẫn có tiến trình mà nghe.
+        try {
+            NudgeService.sync(
+                this,
+                nudgeNeeded(prefs.unlockNudge, prefs.protectionEnabled, false, prefs.onboardingDone),
+            )
+        } catch (error: Exception) {
+        }
         super.onDestroy()
     }
 

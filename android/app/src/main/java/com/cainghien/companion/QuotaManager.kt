@@ -45,7 +45,15 @@ class QuotaManager(private val prefs: Prefs) {
     @Synchronized
     fun resetIfNeeded(now: Long = System.currentTimeMillis()) = synchronized(pointsLock) {
         val today = formatter.format(Date(now))
-        if (prefs.quotaDate != today) {
+        val closing = prefs.quotaDate
+        if (closing != today) {
+            // Chốt chuỗi trước khi xoá số liệu: ngày cũ chỉ còn đọc được điểm và phút ở đây.
+            if (closing.isNotEmpty()) {
+                Streak.closeDay(
+                    prefs, closing, today, prefs.studyPointsToday, prefs.quotaUsedSeconds,
+                    limitMinutes + bonusMinutes(), now,
+                )
+            }
             prefs.quotaDate = today
             prefs.quotaUsedSeconds = 0
             prefs.studyPointsToday = 0
@@ -137,6 +145,12 @@ object Runtime {
     @Volatile var lastGymSeconds = 0
     @Volatile var lastGymAwarded = false
     @Volatile var adultFilter = false
+
+    /** MainActivity đang hiện: nhắc mở khoá không được mở đè lên chính nó. */
+    @Volatile var mainVisible = false
+
+    /** Lúc app bàn giao người dùng sang màn hình quyền của hệ thống, để nhắc không kéo ngược lại. */
+    @Volatile var permissionSettingsElapsed = 0L
 
     fun resetGym() {
         gymStartElapsed = 0L

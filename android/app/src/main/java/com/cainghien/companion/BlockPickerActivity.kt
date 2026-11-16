@@ -211,6 +211,7 @@ class BlockPickerActivity : Activity() {
 
     private fun applyToggle(entry: AppEntry, add: Boolean) {
         prefs.setExtraPackage(entry.packageName, add)
+        if (!add) Buddy.noteLoosen(prefs, "unblock", "")
         val index = apps.indexOfFirst { it.packageName == entry.packageName }
         if (index >= 0) apps[index] = entry.copy(added = add, blocked = add)
         sort(apps)

@@ -202,7 +202,10 @@ class SetupActivity : Activity() {
         overlayRow.status(if (overlay) "Đã cấp" else "Cấp quyền", if (overlay) Ui.ACCENT else Ui.DANGER)
         overlayRow.trailing(Ui.chevron(this))
         overlayRow.makeClickable {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            Apps.openPermissionSettings(
+                this,
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+            )
         }
         group.addView(overlayRow)
 
@@ -211,7 +214,9 @@ class SetupActivity : Activity() {
         accessRow.subtitle("Chỉ đọc tên ứng dụng đang mở, không đọc nội dung")
         accessRow.status(if (accessibility) "Đã bật" else "Bật", if (accessibility) Ui.ACCENT else Ui.DANGER)
         accessRow.trailing(Ui.chevron(this))
-        accessRow.makeClickable { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        accessRow.makeClickable {
+            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         group.addView(accessRow)
 
         val notifyRow = Ui.row(this, Ui.tile(this, R.drawable.ic_bell, Tone.NEUTRAL))

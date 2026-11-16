@@ -36,21 +36,19 @@ class SecureStore(context: Context) {
         return generator.generateKey()
     }
 
-    fun save(pair: DevicePair): Boolean {
+    private fun encrypt(payload: String): String? {
         return try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
-            val payload = JSONObject().put("base", pair.baseUrl).put("token", pair.token).toString()
             val body = Base64.encodeToString(cipher.doFinal(payload.toByteArray()), Base64.NO_WRAP)
             val iv = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
-            prefs.edit().putString("pair", "$iv:$body").commit()
+            "$iv:$body"
         } catch (error: Exception) {
-            false
+            null
         }
     }
 
-    fun load(): DevicePair? {
-        val raw = prefs.getString("pair", null) ?: return null
+    private fun decrypt(raw: String): String? {
         return try {
             val parts = raw.split(":")
             if (parts.size != 2) return null
@@ -60,8 +58,24 @@ class SecureStore(context: Context) {
                 key(),
                 GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP))
             )
-            val json = JSONObject(String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP))))
-            return DevicePair(json.getString("base"), json.getString("token"))
+            String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)))
+        } catch (error: Exception) {
+            null
+        }
+    }
+
+    fun save(pair: DevicePair): Boolean {
+        val payload = JSONObject().put("base", pair.baseUrl).put("token", pair.token).toString()
+        val raw = encrypt(payload) ?: return false
+        return prefs.edit().putString("pair", raw).commit()
+    }
+
+    fun load(): DevicePair? {
+        val raw = prefs.getString("pair", null) ?: return null
+        val text = decrypt(raw) ?: return null
+        return try {
+            val json = JSONObject(text)
+            DevicePair(json.getString("base"), json.getString("token"))
         } catch (error: Exception) {
             null
         }
@@ -69,5 +83,20 @@ class SecureStore(context: Context) {
 
     fun clear() {
         prefs.edit().remove("pair").apply()
+    }
+
+    /** Tên kênh ntfy là chìa khoá đọc tin, nên giữ trong Keystore như mã ghép nối. */
+    fun saveBuddy(topic: String): Boolean {
+        val raw = encrypt(topic) ?: return false
+        return prefs.edit().putString("buddy", raw).commit()
+    }
+
+    fun loadBuddy(): String? {
+        val raw = prefs.getString("buddy", null) ?: return null
+        return decrypt(raw)?.takeIf { it.isNotEmpty() }
+    }
+
+    fun clearBuddy() {
+        prefs.edit().remove("buddy").apply()
     }
 }

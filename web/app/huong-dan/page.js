@@ -81,11 +81,11 @@ export default function Page() {
         <section id="android">
           <div className="wrap prose">
             <h2>Android</h2>
-            <p>Bản Android tự giữ luật trên chính cái máy bạn cầm, không cần máy tính bật suốt. Chín bước dưới đây là toàn bộ những gì phải làm.</p>
+            <p>Bản Android tự giữ luật trên chính cái máy bạn cầm, không cần máy tính bật suốt. Mười ba bước dưới đây là toàn bộ những gì phải làm.</p>
 
             <div className="block">
               <h3>1. Cài file APK</h3>
-              <p>Tải <code>kyluat-android-v3.25.apk</code> sang điện thoại và mở file. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
+              <p>Tải <code>kyluat-android-v3.26.apk</code> sang điện thoại và mở file. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
               <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>.</p>
               <p>Android 8.0 trở lên. Không lên CH Play.</p>
               <p>File phát hành trên GitHub nên Google không nhận ra người gửi và hiện cảnh báo <strong>Ứng dụng chưa được xác minh</strong>; trên vài máy phải bấm <strong>Chi tiết khác</strong> rồi mới thấy <strong>Vẫn cài</strong>. Trước khi bấm, so dãy SHA-256 ở trang <a href="/tai-nguyen">Tải về</a> với file vừa tải để chắc nó không bị sửa giữa đường.</p>
@@ -160,7 +160,37 @@ export default function Page() {
             </div>
 
             <div className="block">
-              <h3>8. Ghép với máy tính (tuỳ chọn)</h3>
+              <h3>8. Chuỗi ngày và ngày cứu</h3>
+              <p>Tab <strong>Hôm nay</strong> có thẻ chuỗi: số ngày đạt liên tiếp, bảy ô ngày gần nhất và thanh tiến độ tới ngày cứu kế tiếp. Chạm vào thẻ để đọc lại luật.</p>
+              <p>Một ngày được tính là <strong>đạt</strong> khi bạn có điểm học trong ngày (hoàn thành một phiên tập trung hoặc một buổi tập có điểm) <em>và</em> không tắt bảo vệ ngày đó. Chỉ lướt mà không học thì ngày đó không đạt.</p>
+              <p>Giữ đủ 7 ngày đạt liên tiếp thì được tặng 1 <strong>ngày cứu</strong>, giữ tối đa 2. Lỡ một ngày, app tự dùng 1 ngày cứu và chuỗi không gãy; hết ngày cứu mà lỡ thì chuỗi về 0 và bắt đầu lại từ ngày đạt kế tiếp. Ngày đã tắt bảo vệ thì không được cứu, kể cả khi bạn còn ngày cứu và có điểm học.</p>
+              <p>Chuỗi nằm trên điện thoại và chốt lúc 0:00. Nhiều ngày không mở máy thì app chốt lại từng ngày đã qua theo đúng luật trên, không cộng gộp.</p>
+            </div>
+
+            <div className="block">
+              <h3>9. Bạn đồng hành (tuỳ chọn)</h3>
+              <p>Vào <strong>Cài đặt</strong> → <strong>Bạn đồng hành</strong> → <strong>Chia sẻ tiến độ</strong>, nhập tên bạn muốn người kia thấy rồi bấm tạo lời mời. App đưa ra mã QR và một cái link; gửi cho người bạn muốn nhờ giữ ranh giới cùng.</p>
+              <p>Người ấy <strong>không cần cài Kỷ luật</strong>: chỉ cần app ntfy miễn phí, hoặc mở link bằng trình duyệt là đọc được tin. Không có tài khoản, không có máy chủ của tác giả.</p>
+              <p>Tin gửi đi gồm: lúc bạn tắt bảo vệ hoặc nới luật, lúc chuỗi gãy hoặc vừa dùng một ngày cứu, tổng kết cuối ngày (chuỗi, điểm học, số phút mạng xã hội đã dùng), và một tin nhắc khoảng 21 giờ khi ngày sắp gãy mà bạn chưa đạt. Không có tên ứng dụng, không có nội dung màn hình, không có ảnh.</p>
+              <p><strong>Ai có link đều đọc được tin</strong>, vì kênh trên ntfy là kênh công cộng. Chỉ gửi cho đúng người, đừng đăng công khai. Muốn dừng thì bấm <strong>Ngừng chia sẻ</strong> và qua cổng cam kết 60 giây; người ấy nhận một tin cuối, kênh bị xoá khỏi máy, còn chuỗi và ngày cứu của bạn vẫn giữ.</p>
+            </div>
+
+            <div className="block">
+              <h3>10. Widget màn hình chính</h3>
+              <p>Nhấn giữ khoảng trống trên màn hình chính, chọn <strong>Widget</strong>, tìm <strong>Kỷ luật</strong> rồi kéo ô <strong>Chuỗi ngày</strong> ra. Widget hiện chuỗi và số ngày cứu, số phút mạng xã hội còn lại và điểm học hôm nay; chạm vào là mở app.</p>
+              <p>Kéo rộng ra thì đủ hai cột, thu hẹp thì còn một cột gọn. Widget tự làm mới mỗi 30 phút và ngay khi bạn mở app hoặc đổi trạng thái bảo vệ.</p>
+            </div>
+
+            <div className="block">
+              <h3>11. Tự mở khi mở khoá máy</h3>
+              <p>Trợ năng tắt thì Kỷ luật không biết app nào đang mở, tức là bảo vệ hở. Từ 3.26, khi bảo vệ đang bật mà Trợ năng tắt, <strong>mở khoá máy là app tự mở</strong> để nhắc bạn bật lại. Công tắc ở <strong>Cài đặt</strong> → <strong>Quyền</strong> → <strong>Tự mở khi mở khoá máy</strong>, bật sẵn.</p>
+              <p>Android không cho app nghe sự kiện mở khoá nếu app không còn chạy, nên tính năng này cần một thông báo nền <strong>Trợ năng đang tắt</strong>. Thông báo có nút <strong>Bật Trợ năng</strong> và nút <strong>Tắt nhắc</strong>; bật lại Trợ năng thì nó tự mất.</p>
+              <p>App không mở đè cuộc gọi đang nghe hay đang đổ chuông, không mở khi máy còn khoá, không mở lại khi Kỷ luật đã sẵn trên màn hình, và để bạn yên 5 phút sau khi bạn bấm sang màn hình Cài đặt. Bạn chủ động tắt bảo vệ thì không nhắc. Đây là lời nhắc chứ không phải lớp chặn: bấm Về là thoát được ngay.</p>
+              <p>Gạt công tắc hoặc bấm <strong>Tắt nhắc</strong> là dừng hẳn. App không tự chạy lại khi khởi động điện thoại, nên sau khi khởi động lại, nhắc hoạt động từ lần mở Kỷ luật kế tiếp. Xem <a href="/an-toan#nhac-tro-nang">trang an toàn</a> để biết quyền và giới hạn.</p>
+            </div>
+
+            <div className="block">
+              <h3>12. Ghép với máy tính (tuỳ chọn)</h3>
               <p>Trên máy tính, mở <strong>Cài đặt</strong> → <strong>Tạo mã kết nối</strong>. Hai máy phải dùng chung một mạng Wi-Fi.</p>
               <p>Trên điện thoại, quét mã QR hoặc nhập 6 số. Mã hết hạn sau 5 phút và sai 5 lần thì phải lấy mã mới.</p>
               <p>Sau khi ghép, điện thoại hiện lịch học và lịch tập của máy tính, bấm bắt đầu phiên focus 25, 45 hoặc 60 phút từ điện thoại, và mục tiêu tuần hiển thị chung ở cả hai bên.</p>
@@ -168,7 +198,7 @@ export default function Page() {
             </div>
 
             <div className="block">
-              <h3>9. Tắt bảo vệ trên điện thoại</h3>
+              <h3>13. Tắt bảo vệ trên điện thoại</h3>
               <p>Trong app, màn <strong>Cài đặt</strong> → <strong>An toàn</strong> có lối tắt bảo vệ. Tắt theo cách này là ba bước: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Đường hầm lọc 18+ cũng bị tháo trong một lần đó. Bật lại thì một chạm, không chờ gì.</p>
               <p>Không có thời gian chờ 24 giờ trên điện thoại, và cũng không cần máy tính. Nhanh nhất là thu hồi quyền Trợ năng trong Cài đặt của máy: màn khoá biến mất lập tức.</p>
               <figure className="shot phone-shot inline-phone">
@@ -213,6 +243,14 @@ export default function Page() {
                 <p className="muted">DNS còn trỏ về máy bạn. Chạy <code>.\Kyluat-cli.exe net uninstall</code> bằng quyền Administrator là về cũ.</p>
               </div>
               <div className="card">
+                <h3>Mở khoá máy mà app không tự mở</h3>
+                <p className="muted">Nhắc chỉ chạy khi bảo vệ đang bật, Trợ năng đang tắt và công tắc <strong>Tự mở khi mở khoá máy</strong> đang gạt. Sau khi khởi động lại điện thoại, app phải được mở một lần thì nhắc mới chạy lại. Máy hãng nào dọn nền gắt có thể dọn mất service: mở Kỷ luật là dựng lại. Đang có cuộc gọi hoặc máy còn khoá thì app cố tình không mở.</p>
+              </div>
+              <div className="card">
+                <h3>Người đồng hành không nhận được tin</h3>
+                <p className="muted">Mở <strong>Cài đặt</strong> → <strong>Bạn đồng hành</strong>: dòng trạng thái ghi <strong>Chờ mạng</strong> nghĩa là tin còn xếp hàng, có mạng là đi. Bấm <strong>Gửi tin thử</strong> để kiểm tra kênh. Người nhận phải mở đúng link mời, hoặc cài app ntfy và dán tên kênh; link cũ không dùng lại được sau khi bạn đã ngừng chia sẻ.</p>
+              </div>
+              <div className="card">
                 <h3>Muốn biết hôm nay máy đã chặn gì</h3>
                 <p className="muted">Màn <strong>Nâng cao</strong> → <strong>Nhật ký gần đây</strong>. Lịch sử nằm trong <code>data\enforcer.db</code>.</p>
               </div>
@@ -233,6 +271,8 @@ export default function Page() {
               <li>Dữ liệu không được mã hoá, ai mở được máy bạn thì đọc được lịch sử.</li>
               <li>Chặn theo tên miền nên phụ thuộc DNS: trình duyệt bật DoH hay app tự tra máy chủ phân giải riêng đều đi vòng qua được.</li>
               <li>Bộ lọc 18+ trên Android cần Android 8.1 trở lên.</li>
+              <li>Kênh Bạn đồng hành nằm trên máy chủ công cộng <code>ntfy.sh</code>: ai có link đều đọc được tin, và tin không tới được nếu máy chủ đó chặn hoặc mất mạng.</li>
+              <li>Nhắc bật Trợ năng cần một thông báo nền, không tự chạy lại sau khi khởi động điện thoại, và có thể bị máy dọn nền gắt tắt mất.</li>
               <li>Không có gì là không thể vượt qua. Người quyết định gỡ vẫn là bạn.</li>
             </ul>
             <div className="actions below">

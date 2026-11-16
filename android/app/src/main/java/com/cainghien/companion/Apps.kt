@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.provider.Telephony
 
@@ -89,6 +90,15 @@ object Apps {
                 Uri.parse("package:${context.packageName}"),
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
+    }
+
+    /**
+     * Mở màn hình quyền của hệ thống và ghi mốc bàn giao. Nhắc mở khoá dựa vào mốc này
+     * để không kéo người dùng khỏi chỗ họ đang bật quyền.
+     */
+    fun openPermissionSettings(context: Context, intent: Intent) {
+        Runtime.permissionSettingsElapsed = SystemClock.elapsedRealtime()
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun neverBlocked(context: Context): Set<String> {

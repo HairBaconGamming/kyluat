@@ -73,7 +73,8 @@ class MainActivity : Activity() {
     private lateinit var quotaBonus: TextView
     private lateinit var studyTile: UiStat
     private lateinit var gymTile: UiStat
-    private lateinit var streakTile: UiStat
+    private lateinit var streakCard: StreakCard
+    private var lastStreakView: StreakView? = null
     private lateinit var studyRow: UiRow
     private lateinit var gymRow: UiRow
     private lateinit var blockRow: UiRow
@@ -92,8 +93,11 @@ class MainActivity : Activity() {
     private lateinit var settingsPill: UiPill
     private lateinit var pcRow: UiRow
     private lateinit var syncRow: UiRow
+    private lateinit var buddyRow: UiRow
     private lateinit var overlayRow: UiRow
     private lateinit var accessibilityRow: UiRow
+    private lateinit var nudgeRow: UiRow
+    private lateinit var nudgeToggle: UiToggle
     private var restrictedCard: View? = null
     private lateinit var notificationRow: UiRow
     private lateinit var gymSettingRow: UiRow
@@ -329,10 +333,12 @@ class MainActivity : Activity() {
         quotaCard.addView(quotaRow)
         page.addView(quotaCard)
 
+        streakCard = StreakCard(this) { showStreakRules() }
+        page.addView(streakCard)
+
         studyTile = Ui.stat(this, "Học hôm nay")
         gymTile = Ui.stat(this, "Gym tuần")
-        streakTile = Ui.stat(this, "Chuỗi ngày")
-        page.addView(statRow(listOf(studyTile, gymTile, streakTile)))
+        page.addView(statRow(listOf(studyTile, gymTile)))
 
         val activity = Ui.group(this)
         studyRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flash, Tone.ACCENT))
@@ -482,6 +488,7 @@ class MainActivity : Activity() {
                     // Bỏ một app khỏi danh sách chặn là nới luật, phải qua cổng 60 giây.
                     requireUnlock {
                         prefs.setExtraPackage(packageName, false)
+                        Buddy.noteLoosen(prefs, "unblock", "")
                         Toast.makeText(this, "Đã xóa $label khỏi danh sách", Toast.LENGTH_SHORT).show()
                         rebuildProtectRows()
                         refreshAll()
@@ -503,6 +510,7 @@ class MainActivity : Activity() {
                     }
                     requireUnlock {
                         prefs.setSocialPackage(packageName, false)
+                        Buddy.noteLoosen(prefs, "unblock", "")
                         refreshAll()
                     }
                 }
@@ -527,6 +535,7 @@ class MainActivity : Activity() {
     private fun setAdultFilter(checked: Boolean) {
         if (!checked) {
             prefs.adultFilterEnabled = false
+            Buddy.noteLoosen(prefs, "adult", "")
             stopService(Intent(this, AdultDnsVpnService::class.java))
             refreshAdult()
             // Nếu onDestroy của service bị kẹt, ép nó tự đóng đường hầm qua ACTION_STOP.
@@ -581,6 +590,7 @@ class MainActivity : Activity() {
     private fun setVisualFilter(checked: Boolean) {
         if (!checked) {
             prefs.visualFilterEnabled = false
+            Buddy.noteLoosen(prefs, "visual", "")
             refreshVisual()
             return
         }
@@ -597,7 +607,7 @@ class MainActivity : Activity() {
                         "Bật xong, quay lại đây gạt công tắc."
                 )
                 .setPositiveButton("Mở Cài đặt") { _, _ ->
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 }
                 .setNegativeButton("Để sau", null)
                 .show()
@@ -665,6 +675,16 @@ class MainActivity : Activity() {
         connection.addView(syncRow)
         page.addView(connection)
 
+        page.addView(Ui.section(this, "Bạn đồng hành"))
+        val buddyGroup = Ui.group(this)
+        buddyRow = Ui.row(this, Ui.tile(this, R.drawable.ic_people, Tone.ACCENT))
+        buddyRow.title("Chia sẻ tiến độ")
+        buddyRow.subtitle("Chưa chọn ai")
+        buddyRow.trailing(Ui.chevron(this))
+        buddyRow.makeClickable { startActivity(Intent(this, BuddyActivity::class.java)) }
+        buddyGroup.addView(buddyRow)
+        page.addView(buddyGroup)
+
         page.addView(Ui.section(this, "Quyền"))
         val permissions = Ui.group(this)
         overlayRow = Ui.row(this, Ui.tile(this, R.drawable.ic_layers, Tone.ACCENT))
@@ -672,15 +692,35 @@ class MainActivity : Activity() {
         overlayRow.subtitle("Để phủ màn hình cảnh báo")
         overlayRow.trailing(Ui.chevron(this))
         overlayRow.makeClickable {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            Apps.openPermissionSettings(
+                this,
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+            )
         }
         permissions.addView(overlayRow)
         accessibilityRow = Ui.row(this, Ui.tile(this, R.drawable.ic_accessibility, Tone.ACCENT))
         accessibilityRow.title("Trợ năng")
         accessibilityRow.subtitle("Chỉ đọc tên ứng dụng đang mở")
         accessibilityRow.trailing(Ui.chevron(this))
-        accessibilityRow.makeClickable { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        accessibilityRow.makeClickable {
+            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         permissions.addView(accessibilityRow)
+        nudgeRow = Ui.row(this, Ui.tile(this, R.drawable.ic_power, Tone.NEUTRAL))
+        nudgeRow.title("Tự mở khi mở khoá máy")
+        nudgeRow.subtitle("Chỉ khi bảo vệ bật mà Trợ năng tắt")
+        nudgeToggle = UiToggle(this)
+        nudgeToggle.onChange = { checked ->
+            prefs.unlockNudge = checked
+            NudgeService.sync(
+                this,
+                nudgeNeeded(checked, prefs.protectionEnabled, accessibilityEnabled(), prefs.onboardingDone),
+            )
+            refreshAll()
+        }
+        nudgeRow.trailing(nudgeToggle, leftMarginDp = 10)
+        nudgeRow.makeClickable { nudgeToggle.setChecked(!nudgeToggle.checked, notify = true) }
+        permissions.addView(nudgeRow)
         notificationRow = Ui.row(this, Ui.tile(this, R.drawable.ic_bell, Tone.NEUTRAL))
         notificationRow.title("Thông báo")
         notificationRow.subtitle("Đồng hồ buổi tập")
@@ -697,6 +737,14 @@ class MainActivity : Activity() {
         }
         permissions.addView(notificationRow)
         page.addView(permissions)
+        page.addView(Ui.note(
+            this,
+            "Tự mở khi mở khoá máy cần một thông báo nền \"Trợ năng đang tắt\" để app còn biết lúc bạn mở máy. " +
+                "Bật lại Trợ năng hoặc gạt công tắc là thông báo mất. Không mở đè cuộc gọi, không mở khi máy còn khoá, " +
+                "và để bạn yên 5 phút sau khi bấm sang màn hình Cài đặt. Khởi động lại máy thì nhắc chạy lại " +
+                "từ lần mở Kỷ luật kế tiếp.",
+            R.drawable.ic_info,
+        ))
 
         val restricted = Ui.restrictedCard(this) { Apps.openAppInfo(this) }
         restricted.visibility = View.GONE
@@ -1004,15 +1052,19 @@ class MainActivity : Activity() {
             if (bonusMin > 0) Ui.ACCENT else Ui.TEXT_3,
         )
 
-        studyTile.value.text = if (summary == null) "—" else "$studyDone/$studyGoal"
-        studyTile.setBar(studyDone.toFloat() / studyGoal)
+        val pointsToday = quota.pointsToday()
+        studyTile.value.text = "$pointsToday điểm"
+        studyTile.setBar((pointsToday.coerceAtMost(100)) / 100f)
         val gymDone = summary?.gymWeek ?: 0
         val gymGoal = (summary?.gymGoal ?: 0).coerceAtLeast(1)
         gymTile.value.text = if (summary == null) "—" else "$gymDone/$gymGoal"
         gymTile.setBar(gymDone.toFloat() / gymGoal)
-        val streak = summary?.studyStreak ?: 0
-        streakTile.value.text = if (summary == null) "—" else "$streak"
-        streakTile.setBar((streak.coerceAtMost(30)) / 30f)
+        val streakNow = System.currentTimeMillis()
+        val streakView = Streak.view(prefs, quota.pointsToday(), streakNow, quota.secondsUntilReset(streakNow))
+        if (streakView != lastStreakView) {
+            lastStreakView = streakView
+            streakCard.bind(streakView)
+        }
 
         gymRow.subtitle(
             when {
@@ -1062,9 +1114,19 @@ class MainActivity : Activity() {
             if (Runtime.lastSyncElapsed == 0L) "Chưa có dữ liệu" else "Lần cuối ${sinceSync()} · ${summary?.date ?: ""}".trim()
         )
         syncRow.status(if (summary == null) "" else "OK", Ui.ACCENT)
+        buddyRow.subtitle(
+            when {
+                prefs.buddyEnabled -> "Đang chia sẻ với ${Buddy.displayName(prefs)}"
+                prefs.buddyFarewell -> "Đang gửi tin cuối…"
+                else -> "Chưa chọn ai"
+            }
+        )
 
         overlayRow.status(if (overlay) "Đã cấp" else "Cấp quyền", if (overlay) Ui.ACCENT else Ui.DANGER)
         accessibilityRow.status(if (accessibility) "Đã bật" else "Bật", if (accessibility) Ui.ACCENT else Ui.DANGER)
+        if (nudgeToggle.checked != prefs.unlockNudge) nudgeToggle.setChecked(prefs.unlockNudge)
+        nudgeRow.subtitle(nudgeStatusText(prefs.unlockNudge, protectionOn, accessibility))
+        NudgeService.sync(this, nudgeNeeded(prefs.unlockNudge, protectionOn, accessibility, prefs.onboardingDone))
         restrictedCard?.visibility = if (accessibility) View.GONE else View.VISIBLE
         notificationRow.status(if (notifications) "Đã bật" else "Tắt", if (notifications) Ui.ACCENT else Ui.TEXT_3)
         gymSettingRow.subtitle(Apps.label(this, prefs.gymPackage))
@@ -1109,6 +1171,7 @@ class MainActivity : Activity() {
             val checked = prefs.socialPackages.contains(pkg)
             if (toggle.checked != checked) toggle.setChecked(checked)
         }
+        StreakWidget.refresh(this)
     }
 
     private fun studyHomeSubtitle(): String =
@@ -1317,6 +1380,15 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun showStreakRules() {
+        val text = Streak.rules().mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n\n")
+        AlertDialog.Builder(this)
+            .setTitle("Chuỗi ngày tính thế nào")
+            .setMessage(text)
+            .setPositiveButton("Đã hiểu", null)
+            .show()
+    }
+
     private fun showRateDialog() {
         val rates = intArrayOf(3, 5, 10, 15, 30)
         val labels = rates.map { "$it điểm = 1 phút" }.toTypedArray()
@@ -1338,6 +1410,7 @@ class MainActivity : Activity() {
             // Hạ tỷ lệ = nới luật (ít điểm hơn vẫn ra phút thưởng) → phải qua cổng.
             requireUnlock {
                 prefs.pointsPerMinute = chosen
+                Buddy.noteLoosen(prefs, "rate", "$current → $chosen điểm lấy 1 phút")
                 Toast.makeText(this, "Đã đổi: $chosen điểm = 1 phút.", Toast.LENGTH_SHORT).show()
                 refreshAll()
             }
@@ -1432,12 +1505,28 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Runtime.mainVisible = true
         wakeAdultFilter()
         refreshAll()
         refreshNetwork()
         refreshUpdateRows()
         handler.removeCallbacks(offerUpdateRunnable)
         handler.postDelayed(offerUpdateRunnable, 600)
+        // App tự mở thì phải nói vì sao, không thì người dùng tưởng máy bị gì.
+        if (intent?.getBooleanExtra(EXTRA_NUDGE, false) == true) {
+            intent?.removeExtra(EXTRA_NUDGE)
+            Toast.makeText(this, "Kỷ luật tự mở vì Trợ năng đang tắt.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onPause() {
+        Runtime.mainVisible = false
+        super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     private fun openUrl(url: String) {
@@ -1543,6 +1632,7 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "Không tắt được: ${error.message}", Toast.LENGTH_LONG).show()
                 }
                 prefs.uninstallGuard = false
+                Buddy.noteLoosen(prefs, "guard", "")
                 refreshUpdateRows()
             }
             .setNegativeButton("Giữ") { _, _ -> refreshUpdateRows() }
@@ -1681,6 +1771,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        const val EXTRA_NUDGE = "nudge"
         private const val ADULT_REQUEST = 71
         private const val GUARD_REQUEST = 72
         private const val UPDATE_INTERVAL_MS = 12L * 60 * 60 * 1000
