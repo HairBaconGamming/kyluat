@@ -203,7 +203,7 @@ class ExerciseActivity : ComponentActivity() {
         stop.isClickable = true
         stop.setOnClickListener {
             stopCamera()
-            feedback.text = "Đã dừng camera. Điểm đã nhận được giữ lại."
+            feedback.text = "Đã dừng camera. Điểm đã nhận được giữ lại; bật lại là buổi mới."
             render()
         }
         bar.addView(stop)
@@ -303,7 +303,7 @@ class ExerciseActivity : ComponentActivity() {
         startButton.setOnClickListener {
             if (session != null) {
                 stopCamera()
-                feedback.text = "Đã dừng camera. Điểm đã nhận được giữ lại."
+                feedback.text = "Đã dừng camera. Điểm đã nhận được giữ lại; bật lại là buổi mới."
                 render()
             } else {
                 requestStart()
@@ -432,10 +432,13 @@ class ExerciseActivity : ComponentActivity() {
     private fun startCamera() {
         if (session != null || isFinishing || isDestroyed) return
         try {
+            // Mỗi lần bật camera là một buổi mới: phải đủ 10 điểm liên tục mới mở khoá.
+            counter = ExerciseCounter(counter.kind)
+            stabilizer.reset()
+            creditedPoints = 0
             val active = CameraSession(createLandmarker())
             session = active
             cameraRotation = preview.display?.rotation ?: Surface.ROTATION_0
-            counter.pause()
             lastCorrection = null
             placementCue = null
             setCollapsed(true)
@@ -494,6 +497,7 @@ class ExerciseActivity : ComponentActivity() {
         } catch (error: Exception) {
             cameraError("Không khởi động được bộ nhận diện. Bấm Bắt đầu để thử lại.")
         }
+        render()
     }
 
     private fun analyze(active: CameraSession, frame: ImageProxy) {
@@ -579,6 +583,9 @@ class ExerciseActivity : ComponentActivity() {
             if (delta > 0) {
                 quota.awardSession(delta)
                 creditedPoints = counter.points
+                if (cameraWorkoutDone(counter.points) && quota.markWorkoutDone()) {
+                    Toast.makeText(this, "Đã đủ 10 điểm — mở khoá mạng xã hội hôm nay", Toast.LENGTH_LONG).show()
+                }
             }
             val viewLandmarks = fullViewLandmarks(result, active)
             skeleton.show(viewLandmarks)
@@ -664,9 +671,14 @@ class ExerciseActivity : ComponentActivity() {
         countNum.text = if (counter.kind == ExerciseKind.PLANK) "${counter.plankMillis / 1000}" else "${counter.reps}"
         countUnit.text = if (counter.kind == ExerciseKind.PLANK) "giây" else "cái"
         quota.resetIfNeeded()
-        points.text = "+${counter.points} điểm bài này · hôm nay ${quota.pointsToday()} điểm"
+        val gate = if (quota.workoutDone()) {
+            "đã mở khoá hôm nay"
+        } else {
+            "${minOf(counter.points, CAMERA_WORKOUT_POINTS)}/$CAMERA_WORKOUT_POINTS điểm để mở khoá"
+        }
+        points.text = "$gate · hôm nay ${quota.pointsToday()} điểm"
         slimCount.text = "${countNum.text} ${countUnit.text}"
-        slimPoints.text = "+${counter.points} điểm · hôm nay ${quota.pointsToday()} điểm"
+        slimPoints.text = "+${counter.points} điểm · $gate"
         viewBadge.text = "Góc nhìn: ${counter.viewLabel.lowercase()}"
         val tone = when {
             placementCue != null || counter.correction != null -> AMBER to AMBER_BG
@@ -726,7 +738,7 @@ class ExerciseActivity : ComponentActivity() {
         orientationListener?.disable()
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
         stopCamera()
-        feedback.text = "Đã dừng camera. Bấm Bắt đầu để tiếp tục."
+        feedback.text = "Đã dừng camera. Điểm đã nhận được giữ lại; bật lại là buổi mới."
         render()
         super.onPause()
     }

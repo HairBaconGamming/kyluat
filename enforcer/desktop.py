@@ -839,6 +839,10 @@ class MainWindow(QMainWindow):
         side = QVBoxLayout()
         side.setSpacing(12)
 
+        social_card, self.social_value, self.social_sub, self.social_bar = _stat("Mạng xã hội hôm nay")
+        social_card.layout().addStretch(1)
+        side.addWidget(social_card)
+
         study_card, self.study_value, self.study_sub, self.study_bar = _stat("Học hôm nay")
         study_actions = QHBoxLayout()
         study_actions.setSpacing(8)
@@ -1200,6 +1204,21 @@ class MainWindow(QMainWindow):
 
         self.ring.set_values(study["today"], study["goal"])
         self.ring_detail.setText(f"Chuỗi {study['streak']} ngày · tuần {study['week']}/{study['week_goal']} phút")
+        social_data = data.get("social") or {}
+        used_min = int(social_data.get("used_minutes", 0))
+        remaining_min = int(social_data.get("remaining_minutes", 120))
+        configured = bool(social_data.get("apps") or social_data.get("domains"))
+        self.social_value.setText(f"{remaining_min}′")
+        if not configured:
+            self.social_sub.setText("Chưa chọn app hay trang trong [social]")
+        elif remaining_min <= 0:
+            self.social_sub.setText("Hết 2 giờ hôm nay · làm mới lúc 0:00")
+        elif not social_data.get("workout_done"):
+            self.social_sub.setText("Chưa tập hôm nay · chạy hết phiên focus 25′ để mở khoá")
+        else:
+            self.social_sub.setText(f"Đã dùng {used_min}/120′ · mở khoá tới 0:00")
+        self.social_bar.setRange(0, 120)
+        self.social_bar.setValue(min(120, used_min))
         self.study_value.setText(f"{study['today']}′")
         self.study_sub.setText(f"mục tiêu {study['goal']}′ trong ngày")
         self.study_bar.setRange(0, max(1, study["goal"]))

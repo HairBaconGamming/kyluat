@@ -47,7 +47,7 @@ class GymActivity : Activity() {
 
     private fun buildPage(): LinearLayout {
         val page = Ui.screen(this)
-        page.addView(Ui.backHeader(this, "Buổi tập", "10 phút liên tục = 20 điểm · 60 phút = 100 điểm") { finish() })
+        page.addView(Ui.backHeader(this, "Buổi tập", "Đủ 10 phút mở khoá mạng xã hội · 60 phút = 100 điểm") { finish() })
 
         val hero = Ui.hero(this)
         statusPill = Ui.pill(this, "Chưa bắt đầu", Tone.NEUTRAL)
@@ -125,7 +125,7 @@ class GymActivity : Activity() {
         page.addView(Ui.note(
             this,
             "Rời app tập hoặc tắt màn hình sẽ đếm lại từ đầu. " +
-                "Mỗi bậc thời gian chỉ được cộng một lần trong buổi tập.",
+                "Đủ 10 phút liên tục mở khoá mạng xã hội hôm nay; mỗi bậc thời gian chỉ được cộng một lần trong buổi tập.",
             R.drawable.ic_clock,
         ))
         return page
@@ -181,16 +181,24 @@ class GymActivity : Activity() {
 
         when {
             running -> {
-                statusPill.set(if (points > 0) "$points điểm" else "Đang đếm", Tone.ACCENT)
-                ringCaption.text = if (next == 0) {
-                    "Buổi tập dài nhất được tính · 100 điểm."
-                } else {
-                    "Giữ app tập trên màn hình · ${Ui.clockText(next)} nữa lên ${gymPointsFor(seconds + next)} điểm."
+                statusPill.set(
+                    when {
+                        gymWorkoutValid(seconds) -> "Đã mở khoá"
+                        points > 0 -> "$points điểm"
+                        else -> "Đang đếm"
+                    },
+                    Tone.ACCENT,
+                )
+                ringCaption.text = when {
+                    !gymWorkoutValid(seconds) ->
+                        "Giữ app tập trên màn hình · còn ${Ui.clockText(GYM_WORKOUT_SECONDS - seconds)} để mở khoá mạng xã hội."
+                    next == 0 -> "Đã mở khoá hôm nay · buổi tập dài nhất được tính (100 điểm)."
+                    else -> "Đã mở khoá hôm nay · ${Ui.clockText(next)} nữa lên ${gymPointsFor(seconds + next)} điểm."
                 }
                 ringCaption.setTextColor(Ui.TEXT_2)
             }
             Runtime.lastGymAwarded -> {
-                statusPill.set("Đã tính 1 buổi", Tone.ACCENT)
+                statusPill.set("Đã mở khoá", Tone.ACCENT)
                 ringCaption.text = "Buổi tập gần nhất ${Ui.clockText(seconds)} · ${points} điểm."
                 ringCaption.setTextColor(Ui.ACCENT)
             }

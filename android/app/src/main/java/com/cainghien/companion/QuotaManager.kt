@@ -10,37 +10,45 @@ import kotlin.math.max
 class QuotaManager(private val prefs: Prefs) {
     private val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
+    /** Quỹ mạng xã hội cố định 120 phút mỗi ngày, không chỉnh được. */
     val limitMinutes: Int
-        @Synchronized get() = prefs.quotaMinutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
+        @Synchronized get() = DAILY_QUOTA_MINUTES
 
-    /** Quỹ gốc do người dùng chốt, chưa cộng phút thưởng từ điểm học. */
-    val limitSeconds: Int get() = limitMinutes * 60
+    val limitSeconds: Int get() = DAILY_QUOTA_SECONDS
 
     @Synchronized
     fun pointsToday(): Int = prefs.studyPointsToday
 
-    /** Phút thưởng quy từ điểm học, trần [MAX_BONUS_MINUTES] phút mỗi ngày. */
-    @Synchronized
-    fun bonusMinutes(): Int = bonusSecondsToday() / 60
-
-    @Synchronized
-    fun bonusSecondsToday(): Int = bonusSeconds(prefs.studyPointsToday, prefs.pointsPerMinute)
-
+    /** Cộng điểm học để tính chuỗi ngày và thống kê; điểm không còn đổi ra phút mạng xã hội. */
     @Synchronized
     fun awardSession(points: Int, now: Long = System.currentTimeMillis()) = synchronized(pointsLock) {
         resetIfNeeded(now)
         prefs.studyPointsToday = prefs.studyPointsToday + points
     }
 
-    /** Tổng quỹ thực tế = quỹ gốc + phút thưởng học tập. */
+    /** Ghi nhận buổi tập hợp lệ của ngày hôm nay. Trả về true nếu đây là lần đầu trong ngày. */
+    @Synchronized
+    fun markWorkoutDone(now: Long = System.currentTimeMillis()): Boolean {
+        resetIfNeeded(now)
+        val today = formatter.format(Date(now))
+        if (workoutDoneOn(prefs.workoutDoneDate, today)) return false
+        prefs.workoutDoneDate = today
+        return true
+    }
+
+    @Synchronized
+    fun workoutDone(now: Long = System.currentTimeMillis()): Boolean {
+        resetIfNeeded(now)
+        val today = formatter.format(Date(now))
+        return workoutDoneOn(prefs.workoutDoneDate, today)
+    }
+
+    /** Quỹ thực tế luôn cố định 120 phút, không cộng thêm phút thưởng. */
     @Synchronized
     fun totalLimitSeconds(now: Long = System.currentTimeMillis()): Int {
         resetIfNeeded(now)
-        return limitSeconds + bonusSecondsToday()
+        return limitSeconds
     }
-
-    val pendingMinutes: Int
-        @Synchronized get() = prefs.quotaPendingMinutes.coerceIn(0, MAX_MINUTES)
 
     @Synchronized
     fun resetIfNeeded(now: Long = System.currentTimeMillis()) = synchronized(pointsLock) {
@@ -51,63 +59,49 @@ class QuotaManager(private val prefs: Prefs) {
             if (closing.isNotEmpty()) {
                 Streak.closeDay(
                     prefs, closing, today, prefs.studyPointsToday, prefs.quotaUsedSeconds,
-                    limitMinutes + bonusMinutes(), now,
+                    limitMinutes, now,
                 )
             }
             prefs.quotaDate = today
             prefs.quotaUsedSeconds = 0
             prefs.studyPointsToday = 0
-            val pending = prefs.quotaPendingMinutes
-            if (pending > 0) {
-                prefs.quotaMinutes = pending.coerceIn(MIN_MINUTES, MAX_MINUTES)
-                prefs.quotaPendingMinutes = 0
-            }
+            // Qua ngày mới phải tập lại trước khi vào mạng xã hội.
+            prefs.workoutDoneDate = ""
         }
     }
 
     @Synchronized
     fun usedSeconds(now: Long = System.currentTimeMillis()): Int {
         resetIfNeeded(now)
-        return prefs.quotaUsedSeconds.coerceIn(0, totalLimitSeconds(now))
+        return prefs.quotaUsedSeconds.coerceIn(0, limitSeconds)
     }
 
     @Synchronized
     fun remainingSeconds(now: Long = System.currentTimeMillis()): Int =
-        max(0, totalLimitSeconds(now) - usedSeconds(now))
-
-    @Synchronized
-    fun remainingSecondsFor(minutes: Int, now: Long = System.currentTimeMillis()): Int =
-        max(0, minutes * 60 - usedSeconds(now))
+        max(0, limitSeconds - usedSeconds(now))
 
     @Synchronized
     fun isExhausted(now: Long = System.currentTimeMillis()): Boolean = remainingSeconds(now) <= 0
 
-    /** Mức mới có hiệu lực ngay, đồng thời hủy lịch đổi đang hẹn. */
+    /** Lý do khoá mạng xã hội hiện tại, theo đúng thứ tự ưu tiên của màn khoá. */
     @Synchronized
-    fun applyNow(minutes: Int) {
-        prefs.quotaMinutes = minutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
-        prefs.quotaPendingMinutes = 0
+    fun gateState(focusActive: Boolean, now: Long = System.currentTimeMillis()): SocialGate {
+        resetIfNeeded(now)
+        return socialGate(focusActive, workoutDone(now), remainingSeconds(now))
     }
 
-    /** Mức cao hơn chỉ được ghi nhận từ lần làm mới 0:00 kế tiếp. */
-    @Synchronized
-    fun schedule(minutes: Int) {
-        prefs.quotaPendingMinutes = minutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
-    }
-
-    @Synchronized
-    fun cancelPending() {
-        prefs.quotaPendingMinutes = 0
-    }
-
+    /**
+     * Trừ thời gian đang dùng mạng xã hội. Chưa tập xong thì không trừ và không cho dùng.
+     * Trả về true khi quỹ đã cạn.
+     */
     @Synchronized
     fun consume(seconds: Int, now: Long = System.currentTimeMillis()): Boolean {
-        if (seconds <= 0) return isExhausted(now)
         resetIfNeeded(now)
-        val cap = totalLimitSeconds(now)
-        val used = (prefs.quotaUsedSeconds + seconds).coerceAtMost(cap)
+        if (seconds <= 0) return isExhausted(now)
+        if (!workoutDone(now)) return false
+        val used = (prefs.quotaUsedSeconds + seconds).coerceAtMost(limitSeconds)
         prefs.quotaUsedSeconds = used
-        return isExhausted(now)
+        return used >= limitSeconds
     }
 
     fun secondsUntilReset(now: Long = System.currentTimeMillis()): Int {
@@ -123,10 +117,6 @@ class QuotaManager(private val prefs: Prefs) {
 
     companion object {
         private val pointsLock = Any()
-        const val MIN_MINUTES = 15
-        const val MAX_MINUTES = 120
-        const val STEP_MINUTES = 15
-        val PRESETS = (MIN_MINUTES..MAX_MINUTES step STEP_MINUTES).toList()
     }
 }
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import psutil
 
-from . import sessions
+from . import sessions, social
 from .config import Config, load_plan
 from .habits import WEEKDAY_VI, summary as habit_summary
 from .schedule import current_window, next_start, window_end
@@ -57,6 +57,7 @@ def build_summary(db_path: Path, config_path: Path, lock_path: Path) -> dict:
             }
 
         habits = habit_summary(store, plan)
+        social_status = social.status(store, now, focus_active=bool(focus["active"]))
         return {
             "date": f"{WEEKDAY_VI[now.weekday()]} {now:%d/%m}",
             "time": f"{now:%H:%M}",
@@ -67,6 +68,15 @@ def build_summary(db_path: Path, config_path: Path, lock_path: Path) -> dict:
             "daemon": _daemon_running(lock_path),
             "habits": {"study": habits["study"], "gym": habits["gym"]},
             "blocks": habits["blocks"],
+            "social": {
+                "minutes": social.DAILY_QUOTA_MINUTES,
+                "used_minutes": social_status.used_seconds // 60,
+                "remaining_minutes": (social_status.remaining_seconds + 59) // 60,
+                "workout_done": social_status.workout_done,
+                "gate": social_status.gate,
+                "apps": len(approved.social_apps) if approved else 0,
+                "domains": len(approved.social_domains) if approved else 0,
+            },
         }
     finally:
         store.close()

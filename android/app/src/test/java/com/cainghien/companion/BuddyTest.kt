@@ -71,24 +71,23 @@ class BuddyTest {
     }
 
     @Test
-    fun `quota and rate keep only the newest value`() {
-        var lines = buddyLoosenAdd(emptyList(), "quota", "60 → 90")
-        lines = buddyLoosenAdd(lines, "quota", "60 → 120")
-        assertEquals(listOf("quota:60 → 120"), lines)
-        assertEquals("quỹ mạng xã hội 60 → 120 phút từ ngày mai", buddyLoosenPhrase(lines.first()))
+    fun `loosen keys keep only the newest value and old quota lines are ignored`() {
+        var lines = buddyLoosenAdd(emptyList(), "adult", "cũ")
+        lines = buddyLoosenAdd(lines, "adult", "mới")
+        assertEquals(listOf("adult:mới"), lines)
+        assertEquals("tắt bộ lọc web 18+", buddyLoosenPhrase(lines.first()))
+        assertEquals(emptyList<String>(), buddyLoosenOrder(listOf("quota:60 → 90", "rate:5 → 3")))
     }
 
     @Test
     fun `loosen batch renders in a fixed order`() {
         var lines = emptyList<String>()
         lines = buddyLoosenAdd(lines, "guard", "")
-        lines = buddyLoosenAdd(lines, "quota", "60 → 90")
         lines = buddyLoosenAdd(lines, "adult", "")
         lines = buddyLoosenAdd(lines, "unblock", "")
         val phrases = buddyLoosenOrder(lines).map { buddyLoosenPhrase(it) }
         assertEquals(
             listOf(
-                "quỹ mạng xã hội 60 → 90 phút từ ngày mai",
                 "bỏ chặn 1 app",
                 "tắt bộ lọc web 18+",
                 "tắt chặn gỡ cài đặt",
@@ -104,8 +103,8 @@ class BuddyTest {
     @Test
     fun `summary rescue and broken messages carry the numbers the buddy needs`() {
         assertEquals(
-            "Minh đạt · chuỗi 12 ngày · 75 điểm học · dùng 38/60 phút mạng xã hội · còn 1 ngày cứu.",
-            buddySummary("Minh", 12, 75, 38, 60, 1),
+            "Minh đạt · chuỗi 12 ngày · 75 điểm học · dùng 38/120 phút mạng xã hội · còn 1 ngày cứu.",
+            buddySummary("Minh", 12, 75, 38, 120, 1),
         )
         assertEquals(
             "Minh lỡ ngày 15/11. Dùng 1 ngày cứu, chuỗi giữ ở 11 ngày. Còn 0 ngày cứu.",

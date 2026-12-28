@@ -43,12 +43,38 @@ internal fun localSessionCompleted(endMs: Long, stopAfterMs: Long, nowMs: Long):
 internal fun remoteSessionCompleted(wasActive: Boolean, nowActive: Boolean, lastRemainingMinutes: Int): Boolean =
     wasActive && !nowActive && lastRemainingMinutes in 0..1
 
-/** Quy đổi điểm học ra giây quỹ thưởng; chặn trần [MAX_BONUS_MINUTES] phút mỗi ngày. */
-internal fun bonusSeconds(points: Int, pointsPerMinute: Int): Int {
-    if (points <= 0 || pointsPerMinute <= 0) return 0
-    val seconds = points.toLong() * 60L / pointsPerMinute
-    return minOf(seconds, MAX_BONUS_MINUTES * 60L).toInt()
+/** Quỹ mạng xã hội cố định 120 phút mỗi ngày, dùng chung cho mọi app đã chọn. */
+internal const val DAILY_QUOTA_MINUTES = 120
+internal const val DAILY_QUOTA_SECONDS = DAILY_QUOTA_MINUTES * 60
+
+/** Một buổi tập camera đạt 10 điểm trong một lần tập liên tục mới mở khoá mạng xã hội. */
+internal const val CAMERA_WORKOUT_POINTS = 10
+
+/** Giữ app tập đủ 10 phút liên tục thì tính một buổi hợp lệ. */
+internal const val GYM_WORKOUT_SECONDS = 600
+
+/** Phiên tập trung tính là buổi hợp lệ khi chạy hết ít nhất 25 phút. */
+internal const val FOCUS_WORKOUT_MIN_SECONDS = 25 * 60
+
+/** Thứ tự ưu tiên khi quyết định màn khoá: focus, rồi chưa tập, rồi mới hết 2 giờ. */
+enum class SocialGate { FOCUS, WORKOUT, EXHAUSTED, OPEN }
+
+internal fun socialGate(focusActive: Boolean, workoutDone: Boolean, remainingSeconds: Int): SocialGate = when {
+    focusActive -> SocialGate.FOCUS
+    !workoutDone -> SocialGate.WORKOUT
+    remainingSeconds <= 0 -> SocialGate.EXHAUSTED
+    else -> SocialGate.OPEN
 }
+
+internal fun cameraWorkoutDone(sessionPoints: Int): Boolean = sessionPoints >= CAMERA_WORKOUT_POINTS
+
+internal fun gymWorkoutValid(seconds: Int): Boolean = seconds >= GYM_WORKOUT_SECONDS
+
+internal fun focusWorkoutValid(totalSeconds: Int): Boolean = totalSeconds >= FOCUS_WORKOUT_MIN_SECONDS
+
+/** Trạng thái đã tập chỉ có giá trị trong đúng ngày đã hoàn thành. */
+internal fun workoutDoneOn(doneDate: String, today: String): Boolean =
+    doneDate.isNotEmpty() && doneDate == today
 
 /**
  * Bảng điểm phiên tập trung theo giờ đã hẹn: 25 phút = 25, 45 phút = 50, 60 phút = 70 điểm.
@@ -77,16 +103,14 @@ internal fun gymSecondsToNextTier(seconds: Int): Int =
  */
 internal fun gymTopUp(seconds: Int, alreadyPaid: Int): Int = (gymPointsFor(seconds) - alreadyPaid).coerceAtLeast(0)
 
-internal const val DEFAULT_POINTS_PER_MINUTE = 5
-internal const val MAX_BONUS_MINUTES = 120
 internal const val UNLOCK_MINUTES = 10
 
 private val focusSettleLock = Any()
 
 /**
  * Dọn phiên tập trung trên điện thoại đã kết thúc: phiên chạy hết giờ được điểm theo bậc giờ
- * đã hẹn rồi mới xoá dấu vết, phiên bị dừng sớm thì chỉ xoá. Khoá chung để activity và service
- * không cộng hai lần cho cùng một phiên, và trả về số điểm vừa cộng (0 là không có).
+ * đã hẹn và mở khoá mạng xã hội cho ngày hôm đó, rồi mới xoá dấu vết. Phiên bị dừng sớm thì
+ * chỉ xoá. Khoá chung để activity và service không cộng hai lần cho cùng một phiên.
  */
 internal fun settleLocalFocus(prefs: Prefs, quota: QuotaManager, nowMs: Long): Int =
     synchronized(focusSettleLock) {
@@ -96,6 +120,9 @@ internal fun settleLocalFocus(prefs: Prefs, quota: QuotaManager, nowMs: Long): I
         val completed = prefs.protectionEnabled &&
             localSessionCompleted(prefs.localFocusEndMs, prefs.localFocusStopAfterMs, nowMs)
         val points = if (completed) focusPointsFor(prefs.localFocusTotalSeconds) else 0
+        if (completed && focusWorkoutValid(prefs.localFocusTotalSeconds)) {
+            quota.markWorkoutDone(nowMs)
+        }
         if (points > 0) quota.awardSession(points, nowMs)
         prefs.clearLocalFocus()
         points

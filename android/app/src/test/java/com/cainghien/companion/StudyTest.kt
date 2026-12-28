@@ -96,18 +96,38 @@ class StudyTest {
     }
 
     @Test
-    fun `points convert to bonus minutes, not seconds`() {
-        // Mặc định 5 điểm = 1 phút → phiên 25 phút (25 điểm) thưởng 5 phút = 300 giây.
-        assertEquals(300, bonusSeconds(focusPointsFor(25 * 60), DEFAULT_POINTS_PER_MINUTE))
-        // Buổi tập 60 phút (100 điểm) thưởng 20 phút.
-        assertEquals(1200, bonusSeconds(gymPointsFor(60 * 60), DEFAULT_POINTS_PER_MINUTE))
-        assertEquals(60, bonusSeconds(5, DEFAULT_POINTS_PER_MINUTE))
-        // Chưa đủ một phút thưởng vẫn ra giây lẻ (4 điểm = 48 giây), tỷ lệ hỏng hoặc điểm âm thì bằng 0.
-        assertEquals(48, bonusSeconds(4, DEFAULT_POINTS_PER_MINUTE))
-        assertEquals(0, bonusSeconds(25, 0))
-        assertEquals(0, bonusSeconds(-25, DEFAULT_POINTS_PER_MINUTE))
-        // Trần 120 phút thưởng mỗi ngày.
-        assertEquals(MAX_BONUS_MINUTES * 60, bonusSeconds(100_000, DEFAULT_POINTS_PER_MINUTE))
+    fun `daily quota is fixed at two hours`() {
+        assertEquals(120, DAILY_QUOTA_MINUTES)
+        assertEquals(7200, DAILY_QUOTA_SECONDS)
+    }
+
+    @Test
+    fun `social gate checks focus, then workout, then remaining quota`() {
+        assertEquals(SocialGate.FOCUS, socialGate(focusActive = true, workoutDone = false, remainingSeconds = 0))
+        assertEquals(SocialGate.WORKOUT, socialGate(focusActive = false, workoutDone = false, remainingSeconds = 7200))
+        assertEquals(SocialGate.WORKOUT, socialGate(false, false, 0))
+        assertEquals(SocialGate.EXHAUSTED, socialGate(false, true, 0))
+        assertEquals(SocialGate.OPEN, socialGate(false, true, 1))
+    }
+
+    @Test
+    fun `a valid workout comes from camera, gym app, or completed focus session`() {
+        // Camera: đủ 10 điểm trong một lần bật camera.
+        assertFalse(cameraWorkoutDone(9))
+        assertTrue(cameraWorkoutDone(10))
+        // App tập: giữ đủ 10 phút liên tục.
+        assertFalse(gymWorkoutValid(10 * 60 - 1))
+        assertTrue(gymWorkoutValid(10 * 60))
+        // Phiên tập trung: chạy hết ít nhất 25 phút.
+        assertFalse(focusWorkoutValid(25 * 60 - 1))
+        assertTrue(focusWorkoutValid(25 * 60))
+    }
+
+    @Test
+    fun `workout status only counts for its own day`() {
+        assertFalse(workoutDoneOn("", "2026-12-28"))
+        assertFalse(workoutDoneOn("2026-12-27", "2026-12-28"))
+        assertTrue(workoutDoneOn("2026-12-28", "2026-12-28"))
     }
 
     @Test

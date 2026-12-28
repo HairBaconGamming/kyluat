@@ -45,6 +45,8 @@ class FocusAccessibilityService : AccessibilityService() {
     private var overlayTitle: TextView? = null
     private var overlaySubtitle: TextView? = null
     private var overlayOpen: UiButton? = null
+    private var overlayGlyph: GradientDrawable? = null
+    private var overlayGlyphIcon: ImageView? = null
     private var gymPill: View? = null
     private var gymPillText: TextView? = null
     private var quotaPill: View? = null
@@ -172,9 +174,12 @@ class FocusAccessibilityService : AccessibilityService() {
 
     private fun updateRuntimeFocus() {
         val now = System.currentTimeMillis()
-        // Phiên chạy hết giờ thì cộng điểm học theo bậc giờ đã hẹn; dừng sớm thì chỉ xoá.
+        // Phiên chạy hết giờ thì cộng điểm học và mở khoá mạng xã hội; dừng sớm thì chỉ xoá.
+        val wasDone = quota.workoutDone(now)
         val points = settleLocalFocus(prefs, quota, now)
-        if (points > 0) announcePoints("Xong phiên tập trung", points)
+        if (points > 0) {
+            announcePoints("Xong phiên tập trung", points, unlocked = !wasDone && quota.workoutDone(now))
+        }
         val local = localFocusActive()
         val protection = prefs.protectionEnabled
         if (!protection) Runtime.remoteManualFocus = false
@@ -288,15 +293,17 @@ class FocusAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Quỹ của cả ngày, mở app mạng xã hội là bắt đầu trừ, không cần "vào nghỉ". */
+    /** Quỹ cố định 2 giờ mỗi ngày; chỉ trừ khi đã tập xong và chưa hết giờ. */
     private fun isConsumingQuota(): Boolean {
         if (!prefs.protectionEnabled) return false
         if (!Runtime.screenOn || Runtime.keyguardLocked) return false
         if (Runtime.focusActive) return false
+        val now = System.currentTimeMillis()
+        if (!quota.workoutDone(now)) return false
         val pkg = Runtime.currentPackage
         if (pkg.isEmpty() || pkg == packageName) return false
         if (pkg !in prefs.socialPackages) return false
-        return !quota.isExhausted()
+        return !quota.isExhausted(now)
     }
 
     /**
@@ -323,11 +330,13 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         if (!remoteWasActive) return
         val completed = remoteSessionCompleted(true, false, remoteLastRemaining) && prefs.protectionEnabled
-        val points = if (completed) focusPointsFor(remoteMaxRemaining * 60) else 0
+        val totalSeconds = remoteMaxRemaining * 60
+        val points = if (completed) focusPointsFor(totalSeconds) else 0
         forgetRemoteSession()
         if (points > 0) {
+            val unlocked = completed && focusWorkoutValid(totalSeconds) && quota.markWorkoutDone()
             quota.awardSession(points)
-            announcePoints("Xong phiên tập trung", points)
+            announcePoints("Xong phiên tập trung", points, unlocked)
         }
     }
 
@@ -337,14 +346,14 @@ class FocusAccessibilityService : AccessibilityService() {
         remoteMaxRemaining = 0
     }
 
-    /** Báo cho người dùng biết lần vừa rồi đổi được bao nhiêu điểm học và bao nhiêu phút lướt. */
-    private fun announcePoints(label: String, points: Int) {
-        val bonus = quota.bonusMinutes()
+    /** Báo điểm học vừa nhận; nếu buổi này vừa mở khoá mạng xã hội thì nói rõ. */
+    private fun announcePoints(label: String, points: Int, unlocked: Boolean = false) {
         StreakWidget.refresh(this)
         handler.post {
             try {
-                val tail = if (bonus > 0) " · quỹ hôm nay +$bonus phút" else ""
-                Toast.makeText(this, "$label · +$points điểm học$tail", Toast.LENGTH_LONG).show()
+                val score = if (points > 0) " · +$points điểm học" else ""
+                val tail = if (unlocked) " · đã mở khoá mạng xã hội hôm nay" else ""
+                Toast.makeText(this, "$label$score$tail", Toast.LENGTH_LONG).show()
             } catch (error: Exception) {
             }
         }
@@ -454,26 +463,43 @@ class FocusAccessibilityService : AccessibilityService() {
             scheduleHide()
             return
         }
-        when {
-            Runtime.focusActive -> showOverlay(
-                "Phiên focus đang chạy",
-                "Đang trong phiên focus",
-                if (Runtime.focusText.isNotBlank()) {
+        when (quota.gateState(Runtime.focusActive)) {
+            SocialGate.FOCUS -> showOverlay(
+                eyebrow = "Phiên focus đang chạy",
+                title = "Đang trong phiên focus",
+                subtitle = if (Runtime.focusText.isNotBlank()) {
                     Runtime.focusText
                 } else {
                     "Hoàn thành phiên trên máy tính để mở khóa ứng dụng này."
                 },
-                false,
+                openApp = false,
+                iconRes = R.drawable.ic_shield_alert,
+                accent = OVERLAY_FOCUS,
+                accentBg = OVERLAY_FOCUS_BG,
+                accentLine = OVERLAY_FOCUS_LINE,
             )
-            quota.isExhausted() -> showOverlay(
-                "Hết quỹ hôm nay",
-                "Quỹ mạng xã hội đã dùng xong",
-                "Bạn đã tự chốt mức ${quota.limitMinutes} phút mỗi ngày. Quỹ làm mới lúc 0:00 — còn ${resetLabel()}. " +
-                    "Hoàn thành một phiên tập trung để có thêm phút thưởng.",
-                false,
+            SocialGate.WORKOUT -> showOverlay(
+                eyebrow = "Chưa tập hôm nay",
+                title = "Tập xong để mở khoá\nmạng xã hội",
+                subtitle = "Chọn một cách: camera đủ 10 điểm, giữ app tập 10 phút, hoặc xong một phiên tập trung. Mở khoá tới 0:00 hôm nay.",
+                openApp = true,
+                workoutTarget = true,
+                iconRes = R.drawable.ic_dumbbell,
+                accent = OVERLAY_WORKOUT,
+                accentBg = OVERLAY_WORKOUT_BG,
+                accentLine = OVERLAY_WORKOUT_LINE,
             )
-            // Quỹ của cả ngày: còn quỹ thì dùng app bình thường, chỉ hiện đồng hồ đếm ngược.
-            else -> removeOverlay()
+            SocialGate.EXHAUSTED -> showOverlay(
+                eyebrow = "Hết 2 giờ hôm nay",
+                title = "Đã dùng hết 2 giờ\nmạng xã hội",
+                subtitle = "Quỹ cố định 2 giờ mỗi ngày. Làm mới lúc 0:00 — còn ${resetLabel()}. Tập thêm không cộng thêm phút.",
+                openApp = false,
+                iconRes = R.drawable.ic_clock,
+                accent = OVERLAY_LIMIT,
+                accentBg = OVERLAY_LIMIT_BG,
+                accentLine = OVERLAY_LIMIT_LINE,
+            )
+            SocialGate.OPEN -> removeOverlay()
         }
     }
 
@@ -525,6 +551,11 @@ class FocusAccessibilityService : AccessibilityService() {
         title: String,
         subtitle: String,
         openApp: Boolean,
+        workoutTarget: Boolean = false,
+        iconRes: Int,
+        accent: Int,
+        accentBg: Int,
+        accentLine: Int,
     ) {
         if (!Settings.canDrawOverlays(this)) {
             val now = SystemClock.elapsedRealtime()
@@ -537,10 +568,24 @@ class FocusAccessibilityService : AccessibilityService() {
         if (overlay == null) {
             createOverlay() ?: return
         }
+        overlayGlyph?.setColor(accentBg)
+        overlayGlyph?.setStroke(dp(1), accentLine)
+        overlayGlyphIcon?.setImageResource(iconRes)
+        overlayGlyphIcon?.imageTintList = ColorStateList.valueOf(accent)
         overlayEyebrow?.text = eyebrow.uppercase()
+        overlayEyebrow?.setTextColor(accent)
         overlayTitle?.text = title
         overlaySubtitle?.text = subtitle
-        overlayOpen?.visibility = if (openApp) View.VISIBLE else View.GONE
+        overlayOpen?.visibility = if (openApp || workoutTarget) View.VISIBLE else View.GONE
+        overlayOpen?.text = if (workoutTarget) "Đi tập" else "Quay lại Kỷ luật"
+        overlayOpen?.setOnClickListener {
+            removeOverlay()
+            val target = if (workoutTarget) GymActivity::class.java else MainActivity::class.java
+            startActivity(
+                Intent(this@FocusAccessibilityService, target)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }
     }
 
     private fun createOverlay(): FrameLayout? {
@@ -556,12 +601,14 @@ class FocusAccessibilityService : AccessibilityService() {
         val glyph = FrameLayout(service)
         val circle = GradientDrawable()
         circle.shape = GradientDrawable.OVAL
-        circle.setColor(Color.parseColor("#332F6F5E"))
-        circle.setStroke(dp(1), Color.parseColor("#6678BEA8"))
+        circle.setColor(OVERLAY_FOCUS_BG)
+        circle.setStroke(dp(1), OVERLAY_FOCUS_LINE)
         glyph.background = circle
+        overlayGlyph = circle
         val shield = ImageView(service)
         shield.setImageDrawable(service.getDrawable(R.drawable.ic_shield_alert))
-        shield.imageTintList = ColorStateList.valueOf(Color.parseColor("#8FD0B9"))
+        shield.imageTintList = ColorStateList.valueOf(OVERLAY_FOCUS)
+        overlayGlyphIcon = shield
         glyph.addView(shield, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
         column.addView(glyph, LinearLayout.LayoutParams(dp(62), dp(62)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -570,7 +617,7 @@ class FocusAccessibilityService : AccessibilityService() {
 
         overlayEyebrow = Ui.eyebrow(service, "").apply {
             gravity = Gravity.CENTER
-            setTextColor(Color.parseColor("#8FD0B9"))
+            setTextColor(OVERLAY_FOCUS)
         }
         column.addView(overlayEyebrow, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -671,6 +718,8 @@ class FocusAccessibilityService : AccessibilityService() {
         overlayTitle = null
         overlaySubtitle = null
         overlayOpen = null
+        overlayGlyph = null
+        overlayGlyphIcon = null
     }
 
     /**
@@ -722,7 +771,8 @@ class FocusAccessibilityService : AccessibilityService() {
         if (topUp > 0) {
             prefs.gymSessionPoints = prefs.gymSessionPoints + topUp
             quota.awardSession(topUp)
-            announcePoints("Buổi tập ${seconds / 60} phút", topUp)
+            val unlocked = gymWorkoutValid(seconds) && quota.markWorkoutDone()
+            announcePoints("Buổi tập ${seconds / 60} phút", topUp, unlocked)
         }
         showGymPill(seconds)
         updateGymNotification()
@@ -819,7 +869,7 @@ class FocusAccessibilityService : AccessibilityService() {
 
     private fun showQuotaPill(secondsLeft: Int) {
         if (!Settings.canDrawOverlays(this)) return
-        val text = "Quỹ · còn ${Ui.clockText(secondsLeft)}"
+        val text = "2 giờ · còn ${Ui.clockText(secondsLeft)}"
         if (quotaPill == null) {
             val pill = LinearLayout(this)
             pill.orientation = LinearLayout.HORIZONTAL
@@ -1001,10 +1051,19 @@ class FocusAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val HIDE_DELAY_MS = 800L
-        private const val GYM_TARGET_SECONDS = 600
+        private const val GYM_TARGET_SECONDS = GYM_WORKOUT_SECONDS
         private const val UPDATE_CHECK_INTERVAL_MS = 12L * 60 * 60 * 1000
         private const val UPDATE_RETRY_INTERVAL_MS = 60L * 60 * 1000
         private val OVERLAY_ACCENT = Color.parseColor("#3D8B74")
+        private val OVERLAY_FOCUS = Color.parseColor("#8FD0B9")
+        private val OVERLAY_FOCUS_BG = Color.parseColor("#332F6F5E")
+        private val OVERLAY_FOCUS_LINE = Color.parseColor("#6678BEA8")
+        private val OVERLAY_WORKOUT = Color.parseColor("#F2C879")
+        private val OVERLAY_WORKOUT_BG = Color.parseColor("#33A66A12")
+        private val OVERLAY_WORKOUT_LINE = Color.parseColor("#66D9A441")
+        private val OVERLAY_LIMIT = Color.parseColor("#F2A79D")
+        private val OVERLAY_LIMIT_BG = Color.parseColor("#33B42318")
+        private val OVERLAY_LIMIT_LINE = Color.parseColor("#66E0887D")
         private val PILL_BG = Color.parseColor("#E6151A1E")
         private val PILL_LINE = Color.parseColor("#2E363C")
 

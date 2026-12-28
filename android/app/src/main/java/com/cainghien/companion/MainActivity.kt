@@ -8,6 +8,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.net.VpnService
@@ -21,6 +22,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -69,8 +71,12 @@ class MainActivity : Activity() {
     private lateinit var cancelButton: UiButton
     private lateinit var quotaRing: RingStack
     private lateinit var quotaSub: TextView
-    private lateinit var quotaPending: TextView
-    private lateinit var quotaBonus: TextView
+    private lateinit var quotaPill: UiPill
+    private lateinit var quotaBanner: LinearLayout
+    private lateinit var quotaBannerIcon: ImageView
+    private lateinit var quotaWorkout: TextView
+    private lateinit var quotaWorkoutSub: TextView
+    private lateinit var quotaWorkoutButton: UiButton
     private lateinit var studyTile: UiStat
     private lateinit var gymTile: UiStat
     private lateinit var streakCard: StreakCard
@@ -102,7 +108,6 @@ class MainActivity : Activity() {
     private lateinit var notificationRow: UiRow
     private lateinit var gymSettingRow: UiRow
     private lateinit var quotaSettingRow: UiRow
-    private lateinit var studyRateRow: UiRow
     private lateinit var rulesRow: UiRow
     private lateinit var protectionRow: UiRow
     private lateinit var protectionToggle: UiToggle
@@ -312,25 +317,41 @@ class MainActivity : Activity() {
         val quotaText = LinearLayout(this)
         quotaText.orientation = LinearLayout.VERTICAL
         quotaText.setPadding(Ui.dp(this, 13), 0, 0, 0)
-        quotaText.addView(Ui.label(this, "Quỹ mạng xã hội", 14f, Ui.TEXT, true))
+        val quotaHead = LinearLayout(this)
+        quotaHead.orientation = LinearLayout.HORIZONTAL
+        quotaHead.gravity = Gravity.CENTER_VERTICAL
+        quotaHead.addView(
+            Ui.label(this, "Quỹ mạng xã hội", 14f, Ui.TEXT, true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        quotaPill = Ui.pill(this, "", Tone.WARN)
+        quotaHead.addView(quotaPill)
+        quotaText.addView(quotaHead)
         quotaSub = Ui.label(this, "", 12f, Ui.TEXT_3)
-        quotaSub.setPadding(0, Ui.dp(this, 2), 0, 0)
+        quotaSub.setPadding(0, Ui.dp(this, 3), 0, 0)
         quotaText.addView(quotaSub)
-        quotaPending = Ui.label(this, "", 11.5f, Ui.WARN, true)
-        quotaPending.setPadding(0, Ui.dp(this, 4), 0, 0)
-        quotaPending.visibility = View.GONE
-        quotaText.addView(quotaPending)
-        quotaBonus = Ui.label(this, "", 11.5f, Ui.ACCENT, true)
-        quotaBonus.setPadding(0, Ui.dp(this, 4), 0, 0)
-        quotaBonus.visibility = View.GONE
-        quotaText.addView(quotaBonus)
-        val quotaChange = Ui.button(this, "Đổi mức quỹ", Variant.GHOST)
-        quotaChange.setOnClickListener { startActivity(Intent(this, QuotaActivity::class.java)) }
-        quotaText.addView(quotaChange, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = Ui.dp(this@MainActivity, 9) })
         quotaRow.addView(quotaText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         quotaCard.addView(quotaRow)
+
+        quotaBanner = LinearLayout(this)
+        quotaBanner.orientation = LinearLayout.HORIZONTAL
+        quotaBanner.gravity = Gravity.CENTER_VERTICAL
+        quotaBanner.setPadding(Ui.dp(this, 12), Ui.dp(this, 9), Ui.dp(this, 10), Ui.dp(this, 9))
+        quotaBannerIcon = ImageView(this)
+        quotaBanner.addView(quotaBannerIcon, LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)))
+        val bannerText = LinearLayout(this)
+        bannerText.orientation = LinearLayout.VERTICAL
+        bannerText.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 8), 0)
+        quotaWorkout = Ui.label(this, "", 13f, Ui.WARN, true)
+        bannerText.addView(quotaWorkout)
+        quotaWorkoutSub = Ui.label(this, "", 11.5f, Ui.TEXT_2)
+        quotaWorkoutSub.setPadding(0, Ui.dp(this, 2), 0, 0)
+        bannerText.addView(quotaWorkoutSub)
+        quotaBanner.addView(bannerText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        quotaWorkoutButton = Ui.button(this, "Đi tập", Variant.GHOST)
+        quotaWorkoutButton.setOnClickListener { startActivity(Intent(this, GymActivity::class.java)) }
+        quotaBanner.addView(quotaWorkoutButton)
+        quotaCard.addView(quotaBanner, Ui.match(this, topMarginDp = 12))
         page.addView(quotaCard)
 
         streakCard = StreakCard(this) { showStreakRules() }
@@ -361,8 +382,9 @@ class MainActivity : Activity() {
 
         page.addView(Ui.note(
             this,
-            "Quỹ là của cả ngày: mở app mạng xã hội là bắt đầu trừ. Học kiên trì sẽ cộng thêm phút thưởng. " +
-                "Quỹ làm mới lúc 0:00. Không can thiệp hệ thống, tắt quyền Trợ năng là dừng ngay.",
+            "Quỹ cố định 2 giờ mỗi ngày cho mọi app đã chọn: mở app là bắt đầu trừ. Mỗi ngày cần tập xong " +
+                "một buổi (camera đủ 10 điểm, 10 phút trong app tập, hoặc hết một phiên tập trung) mới vào được " +
+                "mạng xã hội. Điểm học không còn đổi ra phút. Quỹ làm mới lúc 0:00; tắt quyền Trợ năng là dừng ngay.",
         ))
         return Ui.scroll(page)
     }
@@ -398,8 +420,8 @@ class MainActivity : Activity() {
 
         val explainer = Ui.group(this)
         protectQuotaRow = Ui.row(this, Ui.tile(this, R.drawable.ic_shield_check, Tone.ACCENT))
-        protectQuotaRow.title("Mở app là bắt đầu trừ quỹ")
-        protectQuotaRow.subtitle("Quỹ của cả ngày, còn quỹ thì dùng bình thường")
+        protectQuotaRow.title("Tập xong mới mở mạng xã hội")
+        protectQuotaRow.subtitle("Quỹ cố định 2 giờ mỗi ngày, làm mới lúc 0:00")
         explainer.addView(protectQuotaRow)
         page.addView(explainer)
 
@@ -755,10 +777,8 @@ class MainActivity : Activity() {
         val goals = Ui.group(this)
         quotaSettingRow = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.ACCENT))
         quotaSettingRow.title("Quỹ mạng xã hội")
-        quotaSettingRow.subtitle("${quota.limitMinutes} phút mỗi ngày")
-        quotaSettingRow.status("Đổi", Ui.TEXT_3)
-        quotaSettingRow.trailing(Ui.chevron(this))
-        quotaSettingRow.makeClickable { startActivity(Intent(this, QuotaActivity::class.java)) }
+        quotaSettingRow.subtitle("120 phút mỗi ngày · cố định")
+        quotaSettingRow.status("Cố định", Ui.TEXT_3)
         goals.addView(quotaSettingRow)
         gymSettingRow = Ui.row(this, Ui.tile(this, R.drawable.ic_dumbbell, Tone.NEUTRAL))
         gymSettingRow.title("App tập gym")
@@ -771,20 +791,17 @@ class MainActivity : Activity() {
 
         page.addView(Ui.section(this, "Điểm học"))
         val studyGroup = Ui.group(this)
-        studyRateRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flash, Tone.ACCENT))
-        studyRateRow.title("Quy đổi điểm")
-        studyRateRow.subtitle("${prefs.pointsPerMinute} điểm = 1 phút lướt")
-        studyRateRow.status("Đổi", Ui.TEXT_3)
-        studyRateRow.trailing(Ui.chevron(this))
-        studyRateRow.makeClickable { showRateDialog() }
-        studyGroup.addView(studyRateRow)
+        val studyInfoRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flash, Tone.ACCENT))
+        studyInfoRow.title("Điểm không đổi ra phút mạng xã hội")
+        studyInfoRow.subtitle("Vẫn cộng điểm để tính chuỗi ngày và thống kê")
+        studyGroup.addView(studyInfoRow)
         page.addView(studyGroup)
         page.addView(Ui.note(
             this,
             "Phiên tập trung 25/45/60 phút = 25/50/70 điểm học, cộng cả phiên chạy trên máy tính. " +
                 "Buổi tập 10/20/30/45/60 phút liên tục = 20/40/50/70/100 điểm. " +
                 "Camera: 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm. " +
-                "Dừng phiên tập trung giữa chừng thì không có điểm; điểm về 0 lúc 0:00, trần ${MAX_BONUS_MINUTES} phút thưởng mỗi ngày.",
+                "Dừng phiên tập trung giữa chừng thì không có điểm; điểm về 0 lúc 0:00 và không cộng thêm phút mạng xã hội.",
             R.drawable.ic_info,
         ))
 
@@ -813,7 +830,7 @@ class MainActivity : Activity() {
         safety.addView(guardRow)
         val setupRow = Ui.row(this, Ui.tile(this, R.drawable.ic_grid, Tone.NEUTRAL))
         setupRow.title("Chạy lại thiết lập")
-        setupRow.subtitle("Xem lại quyền, app chặn, quỹ và ghép nối")
+        setupRow.subtitle("Xem lại quyền, app chặn, luật tập và ghép nối")
         setupRow.trailing(Ui.chevron(this))
         setupRow.makeClickable { startActivity(Intent(this, OnboardingActivity::class.java)) }
         safety.addView(setupRow)
@@ -930,11 +947,13 @@ class MainActivity : Activity() {
     }
 
     private fun maybeExpireLocalFocus() {
-        // Phiên chạy hết giờ thì cộng điểm học ở đây, để mở app đúng lúc hết phiên vẫn thấy điểm.
-        val points = settleLocalFocus(prefs, quota, System.currentTimeMillis())
+        // Phiên chạy hết giờ thì cộng điểm học và mở khoá mạng xã hội cho hôm nay.
+        val now = System.currentTimeMillis()
+        val wasDone = quota.workoutDone(now)
+        val points = settleLocalFocus(prefs, quota, now)
         if (points > 0) {
-            val bonus = quota.bonusMinutes()
-            val tail = if (bonus > 0) " · quỹ hôm nay +$bonus phút" else ""
+            val unlocked = !wasDone && quota.workoutDone(now)
+            val tail = if (unlocked) " · đã mở khoá mạng xã hội hôm nay" else ""
             Toast.makeText(this, "Xong phiên tập trung · +$points điểm học$tail", Toast.LENGTH_LONG).show()
         }
     }
@@ -1027,30 +1046,60 @@ class MainActivity : Activity() {
         heroRing.setProgress(studyDone.toFloat() / studyGoal)
 
         val total = quota.totalLimitSeconds()
-        val bonusMin = quota.bonusMinutes()
+        val workoutDone = quota.workoutDone()
+        val exhausted = remaining <= 0
         quotaRing.value.text = "${(remaining + 59) / 60}"
         quotaRing.caption.text = "phút còn"
         quotaRing.setProgress(if (total > 0) remaining.toFloat() / total else 0f)
         quotaRing.setArcColor(
             when {
-                remaining <= 0 -> Ui.DANGER
+                exhausted -> Ui.DANGER
+                !workoutDone -> Ui.WARN
                 remaining < 15 * 60 -> Ui.WARN
                 else -> Ui.ACCENT
             }
         )
-        quotaSub.text = "Đã dùng ${quota.usedSeconds() / 60} / ${total / 60} phút · làm mới 0:00"
-        val pending = quota.pendingMinutes
-        val hasPending = pending > 0 && pending != quota.limitMinutes
-        quotaPending.text = if (hasPending) "Đã hẹn $pending phút từ 0:00 hôm sau" else ""
-        quotaPending.visibility = if (hasPending) View.VISIBLE else View.GONE
-        quotaBonus.text = if (bonusMin > 0) "+$bonusMin phút thưởng từ ${quota.pointsToday()} điểm học" else ""
-        quotaBonus.visibility = if (bonusMin > 0) View.VISIBLE else View.GONE
+        quotaPill.set(
+            when {
+                !workoutDone -> "Chưa tập"
+                exhausted -> "Hết giờ"
+                else -> "Đã mở"
+            },
+            when {
+                !workoutDone -> Tone.WARN
+                exhausted -> Tone.DANGER
+                else -> Tone.ACCENT
+            },
+        )
+        quotaSub.text = when {
+            !workoutDone -> "Tối đa 120 phút/ngày · dùng chung"
+            exhausted -> "Hết giờ hôm nay · làm mới lúc 0:00"
+            else -> "Còn ${(remaining + 59) / 60} phút · làm mới lúc 0:00"
+        }
+        val bannerTone = when {
+            !workoutDone -> Tone.WARN
+            exhausted -> Tone.DANGER
+            else -> Tone.ACCENT
+        }
+        val bannerColors = Ui.toneColors(bannerTone)
+        quotaBanner.background = Ui.rounded(bannerColors.first, 12, this, bannerColors.second)
+        quotaBannerIcon.setImageResource(if (workoutDone) R.drawable.ic_shield_check else R.drawable.ic_dumbbell)
+        quotaBannerIcon.imageTintList = ColorStateList.valueOf(bannerColors.third)
+        quotaWorkout.text = when {
+            !workoutDone -> "Chưa tập hôm nay"
+            exhausted -> "Đã dùng hết 2 giờ"
+            else -> "Đã tập hôm nay"
+        }
+        quotaWorkout.setTextColor(bannerColors.third)
+        quotaWorkoutSub.text = when {
+            !workoutDone -> "Tập xong để mở khoá mạng xã hội."
+            exhausted -> "Quay lại lúc 0:00 · tập thêm không cộng phút."
+            else -> "Mạng xã hội đã mở khoá tới 0:00."
+        }
+        quotaWorkoutButton.visibility = if (workoutDone) View.GONE else View.VISIBLE
 
         studyRow.subtitle(studyHomeSubtitle())
-        studyRow.status(
-            if (bonusMin > 0) "+$bonusMin phút" else "${quota.pointsToday()} điểm",
-            if (bonusMin > 0) Ui.ACCENT else Ui.TEXT_3,
-        )
+        studyRow.status("${quota.pointsToday()} điểm", Ui.TEXT_3)
 
         val pointsToday = quota.pointsToday()
         studyTile.value.text = "$pointsToday điểm"
@@ -1130,16 +1179,11 @@ class MainActivity : Activity() {
         restrictedCard?.visibility = if (accessibility) View.GONE else View.VISIBLE
         notificationRow.status(if (notifications) "Đã bật" else "Tắt", if (notifications) Ui.ACCENT else Ui.TEXT_3)
         gymSettingRow.subtitle(Apps.label(this, prefs.gymPackage))
-        quotaSettingRow.subtitle(
-            if (hasPending) "$pending phút có hiệu lực từ 0:00 hôm sau"
-            else if (bonusMin > 0) "${quota.limitMinutes} phút + $bonusMin phút thưởng mỗi ngày"
-            else "${quota.limitMinutes} phút mỗi ngày · chỉnh được"
-        )
+        quotaSettingRow.subtitle("${quota.limitMinutes} phút mỗi ngày · cố định")
         protectQuotaRow.subtitle(
-            if (bonusMin > 0) "Quỹ ${quota.limitMinutes} phút + $bonusMin phút thưởng mỗi ngày"
-            else "Quỹ ${quota.limitMinutes} phút mỗi ngày, mở app là trừ dần"
+            if (workoutDone) "Đã tập hôm nay · còn ${(remaining + 59) / 60} phút trong 2 giờ"
+            else "Chưa tập hôm nay · quỹ cố định 2 giờ/ngày"
         )
-        studyRateRow.subtitle("${prefs.pointsPerMinute} điểm = 1 phút lướt")
 
         val unlocked = prefs.rulesUnlocked(System.currentTimeMillis(), SystemClock.elapsedRealtime())
         when {
@@ -1176,7 +1220,7 @@ class MainActivity : Activity() {
 
     private fun studyHomeSubtitle(): String =
         "Phiên $selectedMinutes phút = ${focusPointsFor(selectedMinutes * 60)} điểm · " +
-            "thêm điểm từ thời gian tập và bài tập camera"
+            "dùng cho chuỗi ngày, không đổi ra phút mạng xã hội"
 
     private fun gymSeconds(): Int =
         if (Runtime.gymStartElapsed == 0L) 0 else ((SystemClock.elapsedRealtime() - Runtime.gymStartElapsed) / 1000).toInt()
@@ -1362,7 +1406,7 @@ class MainActivity : Activity() {
             )
             AlertDialog.Builder(this)
                 .setTitle("Đang mở khoá")
-                .setMessage("Còn ${(left + 59) / 60} phút nữa Kỷ luật tự khoá lại. Trong lúc này bạn chỉnh được mọi luật nới: tăng quỹ, bỏ chặn app, hạ tỷ lệ điểm, tắt bảo vệ.")
+                .setMessage("Còn ${(left + 59) / 60} phút nữa Kỷ luật tự khoá lại. Trong lúc này bạn chỉnh được mọi luật nới: bỏ chặn app, tắt bộ lọc 18+, tắt bảo vệ.")
                 .setPositiveButton("Khoá lại ngay") { _, _ ->
                     prefs.lockRules()
                     Toast.makeText(this, "Đã khoá lại các luật.", Toast.LENGTH_SHORT).show()
@@ -1374,7 +1418,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Mở khoá chỉnh luật?")
-            .setMessage("Qua cổng cam kết 60 giây một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: tăng quỹ, bỏ chặn app, hạ tỷ lệ quy đổi điểm, hoặc tắt bảo vệ. Siết luật thì luôn miễn phí.")
+            .setMessage("Qua cổng cam kết 60 giây một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: bỏ chặn app, tắt bộ lọc 18+, hoặc tắt bảo vệ. Siết luật thì luôn miễn phí.")
             .setPositiveButton("Bắt đầu cam kết") { _, _ -> startUnlock(UnlockActivity.PURPOSE_UNLOCK, null) }
             .setNegativeButton("Để sau", null)
             .show()
@@ -1387,38 +1431,6 @@ class MainActivity : Activity() {
             .setMessage(text)
             .setPositiveButton("Đã hiểu", null)
             .show()
-    }
-
-    private fun showRateDialog() {
-        val rates = intArrayOf(3, 5, 10, 15, 30)
-        val labels = rates.map { "$it điểm = 1 phút" }.toTypedArray()
-        val checkedIndex = rates.indexOf(prefs.pointsPerMinute).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("Quy đổi điểm học")
-            .setSingleChoiceItems(labels, checkedIndex) { dialog, which ->
-                dialog.dismiss()
-                applyRate(rates[which])
-            }
-            .setNegativeButton("Hủy", null)
-            .show()
-    }
-
-    private fun applyRate(chosen: Int) {
-        val current = prefs.pointsPerMinute
-        if (chosen == current) return
-        if (chosen < current) {
-            // Hạ tỷ lệ = nới luật (ít điểm hơn vẫn ra phút thưởng) → phải qua cổng.
-            requireUnlock {
-                prefs.pointsPerMinute = chosen
-                Buddy.noteLoosen(prefs, "rate", "$current → $chosen điểm lấy 1 phút")
-                Toast.makeText(this, "Đã đổi: $chosen điểm = 1 phút.", Toast.LENGTH_SHORT).show()
-                refreshAll()
-            }
-        } else {
-            prefs.pointsPerMinute = chosen
-            Toast.makeText(this, "Đã đổi: $chosen điểm = 1 phút.", Toast.LENGTH_SHORT).show()
-            refreshAll()
-        }
     }
 
     private fun onProtectionToggle(checked: Boolean) {

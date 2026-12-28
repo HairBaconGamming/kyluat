@@ -10,10 +10,11 @@ Kỷ luật là máy chặn xao nhãng gồm bốn phần: một tiến trình n
 
 | Việc | Bản này |
 | --- | --- |
-| Quỹ mạng xã hội mỗi ngày trên Android | mặc định 60 phút, trừ ngay khi bạn mở app trong danh sách, làm mới lúc 0 giờ, không có nút gia hạn trong ngày |
-| Điểm học thưởng thêm quỹ trên Android | phiên tập trung hoàn thành 25/45/60 phút = 25/50/70 điểm; buổi tập 10/20/30/45/60 phút liên tục = 20/40/50/70/100 điểm; camera: 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm; 5 điểm = 1 phút quỹ, trần 120 phút thưởng mỗi ngày, điểm về 0 lúc 0 giờ |
-| Cổng cam kết 60 giây trên Android | một lần mở (đọc 60 giây + gõ lại đoạn cam kết) được quyền nới lỏng mọi luật trong 10 phút; siết luật luôn miễn phí |
-| Đổi mức quỹ trên Android | 15–120 phút trong 15 bước một; giảm có hiệu lực ngay, tăng chờ đến 0 giờ hôm sau |
+| Quỹ mạng xã hội mỗi ngày trên Android | cố định 120 phút cho tất cả app đã chọn, trừ ngay khi bạn mở app, làm mới lúc 0 giờ, không cộng thêm phút và không chỉnh được |
+| Cổng tập mỗi ngày trên Android | phải hoàn thành một buổi tập hợp lệ trong ngày mới mở được mạng xã hội tới 0 giờ: camera đủ 10 điểm trong một lần bật, giữ app tập 10 phút liên tục, hoặc chạy hết một phiên tập trung (ít nhất 25 phút). Rời màn là mất tiến độ; tập thêm sau khi hết 2 giờ không cộng phút |
+| Điểm học trên Android | phiên tập trung hoàn thành 25/45/60 phút = 25/50/70 điểm; buổi tập 10/20/30/45/60 phút liên tục = 20/40/50/70/100 điểm; camera: 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm; điểm chỉ dùng cho chuỗi ngày và thống kê, không còn đổi ra phút mạng xã hội, về 0 lúc 0 giờ |
+| Cổng cam kết 60 giây trên Android | một lần mở (đọc 60 giây + gõ lại đoạn cam kết) được quyền nới lỏng mọi luật trong 10 phút; bỏ app khỏi danh sách vẫn phải qua cổng; cổng không thay cho buổi tập; siết luật luôn miễn phí |
+| Mạng xã hội trên Windows | quỹ cố định 120 phút mỗi ngày cho app và tên miền trong `[social]`; mở khoá bằng một phiên focus thủ công chạy hết từ 25 phút; chưa tập hoặc hết 2 giờ thì app bị thu nhỏ, web bị chặn bằng DNS khi bật chặn web |
 | Xin dừng một phiên tập trung giữa chừng | phải chờ 10 phút |
 | Nới lỏng luật (bỏ chặn, giảm giờ, giảm cooldown) | có hiệu lực sau 24 giờ; riêng công tắc 18+ trên Windows chờ 60 giây, không gõ cam kết |
 | Thêm ràng buộc mới | có hiệu lực ngay |
@@ -44,7 +45,7 @@ Máy tính và điện thoại nói chuyện với nhau qua Wi-Fi nội bộ, m�
 
 - `enforcer/` chạy trên Windows. Tiến trình nền kiểm tra mỗi 3 giây và tắt tiến trình thuộc danh sách chặn trong giờ tập trung. Lần mở đầu tiên có `SetupDialog` sáu bước để chọn app, web, lịch, mục tiêu và tuỳ chọn chặn web; mở lại từ Cài đặt, thay đổi nới lỏng vẫn xếp hàng 24 giờ như luật cũ.
 - `android/` chạy trên Android. Màn khoá chỉ là một lớp phủ hình ảnh do `WindowManager.addView` với cửa sổ `TYPE_APPLICATION_OVERLAY` vẽ lên, còn AccessibilityService chỉ báo về app nào đang ở phía trước (chỉ sự kiện đổi cửa sổ, không theo dõi chạm/cuốn/gõ phím, không đọc nội dung). Lớp phủ không lấy focus, không đổi chính sách hệ thống; mặc định nó không đọc nội dung màn hình. Việc đọc màn hình chỉ xảy ra khi bạn bật riêng **Chặn ảnh 18+ trên màn hình**. Nút "Dùng app khác" trên màn khoá luôn còn để về màn hình chính; thu hồi quyền Trợ năng là app dừng chặn ngay. Riêng bộ lọc 18+ là một `VpnService` tự chọn, chỉ nhận DNS, tắt được bằng một chạm; không bật thì máy không đổi gì. Bước cản gỡ cài đặt là Device Admin tuỳ chọn, mặc định tắt, không giữ policy nào và luôn tắt được trong Cài đặt hệ thống; app không dùng Device Owner.
-- Android có `OnboardingActivity` năm bước ở lần mở đầu tiên: hai quyền cốt lõi bắt buộc, chọn app, quỹ và gym, tuỳ chọn ghép máy tính và lọc 18+; mở lại từ Cài đặt.
+- Android có `OnboardingActivity` năm bước ở lần mở đầu tiên: hai quyền cốt lõi bắt buộc, chọn app, luật quỹ cố định 2 giờ + cổng tập và app gym, tuỳ chọn ghép máy tính và lọc 18+; mở lại từ Cài đặt.
 - `NudgeService` là một foreground service `specialUse` chỉ chạy khi bảo vệ bật mà Trợ năng tắt: nó đăng ký động `ACTION_USER_PRESENT`/`ACTION_SCREEN_ON` (hai intent này Android không phát cho receiver khai trong manifest) rồi mở `MainActivity`. Quyền phủ màn hình có sẵn là ngoại lệ hợp lệ cho phép mở activity từ nền. Thêm hai quyền cấp lúc cài `FOREGROUND_SERVICE` và `FOREGROUND_SERVICE_SPECIAL_USE`, không có BootReceiver.
 - Tự cập nhật trên Android đọc release công khai trên GitHub mỗi ngày khi được bật, chỉ nhận file `kyluat-android-v*.apk` của repo và để Android kiểm chữ ký trước khi cài.
 - Ghép nối: máy tính sinh mã 6 số và QR, hết hạn sau 5 phút, sai 5 lần thì phải lấy mã mới. Server chỉ lắng nghe trong mạng nội bộ, cổng 8766. Key nằm trong Android Keystore.
@@ -70,6 +71,10 @@ Hai điểm khiến nó khác danh sách trang web bạn tự thêm:
 
 Tắt luật bị coi là nới lỏng nên phải chờ 24 giờ như mọi ràng buộc khác. Sự kiện chặn ghi vào DB với kind `block_adult` và được đếm chung vào số lần chặn của ngày.
 
+### Mạng xã hội trên Windows
+
+Windows có thêm luật riêng cho mạng xã hội, cấu hình trong bảng `[social]` của `config.toml` (hai danh sách `apps` và `domains`; số phút cố định 120, không có khoá đổi mức). Mỗi ngày cần chạy hết một phiên focus thủ công từ 25 phút trở lên để mở khoá; phiên theo lịch không tính, dừng sớm không tính. Daemon xem cửa sổ đang ở trước: app trong `social.apps`, hoặc tên miền trong `social.domains` khi cửa sổ trình duyệt có tiêu đề khớp. Chưa tập hoặc đã dùng hết 2 giờ thì cửa sổ mạng xã hội bị thu nhỏ kèm một thông báo; thời gian dùng khi đã mở khoá được cộng dồn theo giây và làm mới lúc 0:00. Khi chặn web đang bật, DNS sinkhole cũng trả về rỗng cho các tên miền trong `social.domains` suốt lúc chưa tập hoặc đã hết 2 giờ. Điểm học trên Windows vẫn chỉ dùng cho chuỗi ngày và thống kê, không đổi ra phút.
+
 ### Lọc DNS chống 18+ trên Android
 
 Android không có sinkhole, nên app dùng đúng cơ chế hệ thống cho phép: một `VpnService` chỉ nhận DNS. `Builder` thêm địa chỉ `10.113.23.2/32`, `addDnsServer("10.113.23.1")` và `addRoute("10.113.23.1", 32)`, nghĩa là đường hầm chỉ mang gói tin gửi tới đúng địa chỉ DNS giả đó; mọi traffic khác vẫn ra Wi-Fi như cũ nhờ `setBlocking(false)`. App tự loại mình khỏi đường hầm (`addDisallowedApplication`) để câu hỏi gửi lên AdGuard không quay vòng lại chính nó.
@@ -83,7 +88,7 @@ Bốn ràng buộc fail-open, vì một đường hầm lỗi có thể làm m�
 - Thông báo đang chạy có nút **Tắt bộ lọc**, và màn **Tắt bảo vệ** cũng dừng đường hầm trong một lần chạm. Luật trên Android tắt ngay, không chờ 24 giờ: lớp bảo vệ trên máy cầm tay phải luôn tắt được.
 - Cần Android 8.1 (API 27) trở lên vì `setBlocking(false)` có từ đó. Dưới 8.1, `MainActivity` ẩn công tắc (kèm lý do trong dòng phụ) và `begin()` từ chối mở đường hầm, thay vì dựng một VPN chiếm toàn bộ traffic rồi rơi mạng.
 
-Codec, bộ kiểm tra cập nhật, phần chia vùng ảnh, luật chuỗi ngày, định dạng tin Bạn đồng hành và điều kiện nhắc mở khoá đã kiểm chứng bằng 195 unit test trên JVM; hành vi trên máy thật thì chưa, vì dự án không chạy emulator hay adb.
+Codec, bộ kiểm tra cập nhật, phần chia vùng ảnh, luật chuỗi ngày, cổng tập/2 giờ, định dạng tin Bạn đồng hành và điều kiện nhắc mở khoá đã kiểm chứng bằng 198 unit test trên JVM; hành vi trên máy thật thì chưa, vì dự án không chạy emulator hay adb.
 
 ### Nhận diện ảnh 18+ (tuỳ chọn)
 
@@ -162,7 +167,7 @@ pytest
 
 86 test, chạy được mà không cần quyền Administrator và không đụng tới hệ thống thật. `tests/test_proc_gate.py` giữ hai chuyện: mọi lời gọi tiến trình con trong `enforcer/` phải đi qua `enforcer/proc.py`, và cửa đó vẫn chạy được khi tiến trình không có console hoặc bị mất stdin. `tests/test_packaging_entry.py` đọc luôn header PE của hai file exe đã build để chắc `Kyluat.exe` là subsystem GUI. `tests/test_turn_off.py` kẹp hai nhánh của lệnh tắt bảo vệ: chưa từng đổi DNS thì không đòi quyền admin, còn đổi rồi mà khôi phục thất bại thì từ chối gỡ và bật lại task để máy không mất mạng. `tests/test_net_failopen.py` chốt từng cửa từng để máy chết mạng hôm 03/11/2026: không đường nào được trả DNS về loopback, uninstall cứu máy cả khi DB mất backup, turn-off nhìn card mạng thay vì tin DB, repair không được trỏ DNS về sinkhole chết, và status/doctor phải in lời cảnh báo. `tests/test_bootstrap.py` giữ cửa khởi động: chạy nhầm bản Python thì app phải nói rõ thiếu gì và nên dùng trình nào, daemon không nạp được module thì ghi `data/startup.log` và chỉ hiện hộp thoại một lần mỗi giờ. `tests/test_adult_list.py` giữ định dạng danh sách 18+ và so từng byte với file asset của Android.
 
-Android có 195 unit test chạy trên JVM, không cần thiết bị:
+Android có 198 unit test chạy trên JVM, không cần thiết bị:
 
 ```bash
 cd android

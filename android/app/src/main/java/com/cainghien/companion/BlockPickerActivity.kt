@@ -56,7 +56,7 @@ class BlockPickerActivity : Activity() {
         page.addView(Ui.backHeader(
             this,
             "Thêm app khác",
-            "Chọn app bạn muốn Kỷ luật trừ quỹ",
+            "Chọn app tính vào 2 giờ mạng xã hội và cổng tập",
         ) { finish() })
 
         val search = Ui.field(this, "Tìm ứng dụng…")

@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
+from . import social
 from .store import Store
 
 SESSION_KEY = "active_session"
@@ -58,11 +59,11 @@ def current(store: Store, now: datetime) -> Session | None:
     session = load(store)
     if session is None:
         return None
-    if session.stop_after is not None and now >= session.stop_after:
-        _finish(store, session, "dừng theo yêu cầu")
-        return None
     if now >= session.end:
-        _finish(store, session, "hết giờ")
+        _finish(store, session, "hết giờ", now, completed=True)
+        return None
+    if session.stop_after is not None and now >= session.stop_after:
+        _finish(store, session, "dừng theo yêu cầu", now, completed=False)
         return None
     return session
 
@@ -116,7 +117,11 @@ def cancel_stop(store: Store, now: datetime) -> Session:
     return session
 
 
-def _finish(store: Store, session: Session, reason: str) -> None:
+def _finish(store: Store, session: Session, reason: str, now: datetime, completed: bool = False) -> None:
+    if completed:
+        total_seconds = int((session.end - session.start).total_seconds())
+        if social.record_focus_completed(store, total_seconds, now):
+            store.event("social_unlock", f"phiên focus {session.label} · {total_seconds // 60} phút")
     store.del_state(SESSION_KEY)
     store.event("session_end", f"{session.label} · {reason}")
 

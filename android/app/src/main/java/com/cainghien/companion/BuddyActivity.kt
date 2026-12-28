@@ -139,7 +139,7 @@ class BuddyActivity : Activity() {
         container.addView(Ui.section(this, "Họ sẽ nhận"))
         val events = Ui.group(this)
         events.addView(eventRow(R.drawable.ic_shield_alert, Tone.DANGER, "Khi bạn tắt bảo vệ", "Gửi ngay, kèm giờ tắt"))
-        events.addView(eventRow(R.drawable.ic_gear, Tone.WARN, "Khi bạn nới luật", "Tăng quỹ, bỏ chặn app, hạ tỷ lệ điểm, tắt lọc 18+, tắt chặn gỡ"))
+        events.addView(eventRow(R.drawable.ic_gear, Tone.WARN, "Khi bạn nới luật", "Bỏ chặn app, tắt lọc 18+, tắt chặn gỡ"))
         events.addView(eventRow(R.drawable.ic_flame, Tone.WARN, "Khi chuỗi gãy hoặc dùng ngày cứu", "Kèm số ngày cứu còn lại"))
         events.addView(eventRow(R.drawable.ic_clock, Tone.NEUTRAL, "Lúc 21:00 nếu chưa đạt", "Chỉ khi đang có chuỗi để mất và hết ngày cứu"))
         events.addView(eventRow(R.drawable.ic_calendar, Tone.NEUTRAL, "Tổng kết cuối ngày", "Chuỗi, điểm học, phút mạng xã hội đã dùng"))

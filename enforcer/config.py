@@ -62,6 +62,8 @@ class Config:
     session_stop_delay_minutes: int = 10
     adult_block: bool = False
     adult_visual: bool = False
+    social_apps: tuple[str, ...] = ()
+    social_domains: tuple[str, ...] = ()
 
     def to_dict(self) -> dict:
         return {
@@ -74,6 +76,8 @@ class Config:
             "session_stop_delay_minutes": self.session_stop_delay_minutes,
             "adult_block": self.adult_block,
             "adult_visual": self.adult_visual,
+            "social_apps": list(self.social_apps),
+            "social_domains": list(self.social_domains),
         }
 
     @classmethod
@@ -88,6 +92,8 @@ class Config:
             session_stop_delay_minutes=int(data.get("session_stop_delay_minutes", 10)),
             adult_block=bool(data.get("adult_block", False)),
             adult_visual=bool(data.get("adult_visual", False)),
+            social_apps=tuple(str(name) for name in data.get("social_apps", [])),
+            social_domains=tuple(str(domain) for domain in data.get("social_domains", [])),
         )
 
     def to_json(self) -> str:
@@ -116,9 +122,12 @@ def load_config(path: Path) -> Config:
     general = raw.get("general", {})
     block = raw.get("block", {})
     web = raw.get("web", {})
+    social_raw = raw.get("social", {})
     focus_items = raw.get("focus", [])
     if not isinstance(general, dict) or not isinstance(block, dict) or not isinstance(web, dict):
         raise ConfigError("'general', 'block' và 'web' phải là bảng ([general], [block], [web])")
+    if not isinstance(social_raw, dict):
+        raise ConfigError("'social' phải là bảng ([social])")
     if not isinstance(focus_items, list) or any(not isinstance(item, dict) for item in focus_items):
         raise ConfigError("mỗi khung giờ phải là một bảng (dùng [[focus]])")
     processes_raw = block.get("processes", [])
@@ -127,13 +136,26 @@ def load_config(path: Path) -> Config:
     domains_raw = web.get("domains", [])
     if not isinstance(domains_raw, list) or any(not isinstance(domain, str) for domain in domains_raw):
         raise ConfigError("'web.domains' phải là mảng chuỗi")
-    domains: list[str] = []
-    for item in domains_raw:
-        domain = item.strip().lower().strip(".")
-        if not domain or "://" in domain or "/" in domain or " " in domain:
-            raise ConfigError(f"domain không hợp lệ: {item!r} (chỉ nhập tên miền, vd youtube.com)")
-        domains.append(domain)
-    domains = list(dict.fromkeys(domains))
+
+    def clean_domains(items: list, label: str) -> list[str]:
+        cleaned: list[str] = []
+        for item in items:
+            domain = item.strip().lower().strip(".")
+            if not domain or "://" in domain or "/" in domain or " " in domain:
+                raise ConfigError(f"{label} không hợp lệ: {item!r} (chỉ nhập tên miền, vd youtube.com)")
+            cleaned.append(domain)
+        return list(dict.fromkeys(cleaned))
+
+    domains = clean_domains(domains_raw, "domain")
+
+    social_apps_raw = social_raw.get("apps", [])
+    if not isinstance(social_apps_raw, list) or any(not isinstance(name, str) for name in social_apps_raw):
+        raise ConfigError("'social.apps' phải là mảng chuỗi")
+    social_domains_raw = social_raw.get("domains", [])
+    if not isinstance(social_domains_raw, list) or any(not isinstance(domain, str) for domain in social_domains_raw):
+        raise ConfigError("'social.domains' phải là mảng chuỗi")
+    social_apps = tuple(str(name).strip() for name in social_apps_raw if str(name).strip())
+    social_domains = tuple(clean_domains(social_domains_raw, "domain mạng xã hội"))
 
     windows: list[FocusWindow] = []
     for index, item in enumerate(focus_items, start=1):
@@ -176,6 +198,8 @@ def load_config(path: Path) -> Config:
         session_stop_delay_minutes=session_delay,
         adult_block=bool(web.get("adult", False)),
         adult_visual=bool(web.get("visual", False)),
+        social_apps=social_apps,
+        social_domains=social_domains,
     )
 
 
@@ -187,6 +211,14 @@ def weakening_changes(new: Config, old: Config) -> list[str]:
     removed_domains = sorted(set(old.web_domains) - set(new.web_domains))
     if removed_domains:
         reasons.append("bỏ chặn web: " + ", ".join(removed_domains))
+    removed_social_apps = sorted(
+        set(name.lower() for name in old.social_apps) - set(name.lower() for name in new.social_apps)
+    )
+    if removed_social_apps:
+        reasons.append("bỏ chặn mạng xã hội app: " + ", ".join(removed_social_apps))
+    removed_social_domains = sorted(set(old.social_domains) - set(new.social_domains))
+    if removed_social_domains:
+        reasons.append("bỏ chặn mạng xã hội web: " + ", ".join(removed_social_domains))
     old_minutes, new_minutes = old.weekly_focus_minutes(), new.weekly_focus_minutes()
     if new_minutes < old_minutes:
         reasons.append(f"giảm giờ focus: {old_minutes} → {new_minutes} phút/tuần")

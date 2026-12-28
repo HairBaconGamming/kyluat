@@ -85,9 +85,7 @@ internal fun buddyLoosenPhrase(line: String): String {
     val key = line.substringBefore(':')
     val arg = line.substringAfter(':', "")
     return when (key) {
-        "quota" -> "quỹ mạng xã hội $arg phút từ ngày mai"
         "unblock" -> "bỏ chặn $arg app"
-        "rate" -> "hạ quy đổi điểm $arg"
         "adult" -> "tắt bộ lọc web 18+"
         "visual" -> "tắt lọc ảnh 18+ trên màn hình"
         "guard" -> "tắt chặn gỡ cài đặt"
@@ -96,7 +94,7 @@ internal fun buddyLoosenPhrase(line: String): String {
 }
 
 internal fun buddyLoosenOrder(lines: List<String>): List<String> {
-    val order = listOf("quota", "unblock", "rate", "adult", "visual", "guard")
+    val order = listOf("unblock", "adult", "visual", "guard")
     return order.mapNotNull { key -> lines.firstOrNull { it.substringBefore(':') == key } }
 }
 

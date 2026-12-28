@@ -42,8 +42,8 @@ export default function Page() {
             </div>
             <div className="grid three">
               <div className="card stat">
-                <p className="big">60 <span>phút</span></p>
-                <p>Quỹ mạng xã hội mỗi ngày trên điện thoại, trừ ngay khi bạn mở app. Hoàn thành phiên tập trung hoặc tập thể dục để nhận điểm thưởng thêm quỹ.</p>
+                <p className="big">120 <span>phút</span></p>
+                <p>Quỹ mạng xã hội cố định mỗi ngày trên điện thoại, trừ ngay khi bạn mở app. Muốn mở app, hãy tập xong một buổi trước; điểm học không còn đổi ra phút.</p>
               </div>
               <div className="card stat">
                 <p className="big">10 <span>phút</span></p>
@@ -147,7 +147,7 @@ export default function Page() {
                 <span className="ico"><Icon name="chart" /></span>
                 <div>
                   <h3>Không can thiệp hệ thống</h3>
-                  <p>Điện thoại đếm quỹ mạng xã hội của cả ngày và chỉ phủ màn khoá khi bạn đang tập trung hoặc đã hết quỹ. Bộ lọc 18+ là đường hầm DNS tự chọn, tắt một chạm là máy về như cũ; lớp nhận diện ảnh là công tắc riêng, mặc định tắt và chỉ đọc màn hình trình duyệt, mạng xã hội khi bạn bật. Cuộc gọi, Tin nhắn, Cài đặt và màn hình chính luôn mở. Bước cản gỡ cài đặt cũng là tuỳ chọn, mặc định tắt và Android luôn cho tắt trong Cài đặt.</p>
+                  <p>Điện thoại đếm quỹ mạng xã hội 2 giờ của cả ngày và phủ màn khoá khi bạn đang tập trung, chưa tập hôm nay hoặc đã hết quỹ. Bộ lọc 18+ là đường hầm DNS tự chọn, tắt một chạm là máy về như cũ; lớp nhận diện ảnh là công tắc riêng, mặc định tắt và chỉ đọc màn hình trình duyệt, mạng xã hội khi bạn bật. Cuộc gọi, Tin nhắn, Cài đặt và màn hình chính luôn mở. Bước cản gỡ cài đặt cũng là tuỳ chọn, mặc định tắt và Android luôn cho tắt trong Cài đặt.</p>
                 </div>
               </div>
             </div>
@@ -213,8 +213,8 @@ export default function Page() {
           <div className="wrap">
             <div className="head">
               <p className="eyebrow">Cách hoạt động · Android</p>
-              <h2>Trên điện thoại: mở app là bắt đầu trừ quỹ của cả ngày</h2>
-              <p className="lede">Mặc định 60 phút cho cả ngày, và nó trừ dần ngay khi bạn mở app trong danh sách chặn. Hoàn thành phiên tập trung thì được thưởng thêm phút, còn đổi mức thì phải qua cổng cam kết.</p>
+              <h2>Trên điện thoại: tập xong mới mở mạng xã hội, mỗi ngày 2 giờ</h2>
+              <p className="lede">Quỹ cố định 120 phút cho cả ngày, trừ dần ngay khi bạn mở app trong danh sách chặn. Chưa tập hôm nay thì app mạng xã hội bị khoá; tập xong một buổi là mở khoá tới 0:00.</p>
             </div>
             <div className="steps">
               <div className="step">
@@ -235,12 +235,12 @@ export default function Page() {
               <div className="step">
                 <div>
                   <span className="num">2</span>
-                  <h3>Mở app là bắt đầu trừ quỹ</h3>
-                  <p>Quỹ tính cho cả ngày. Mở một app trong danh sách chặn thì thời gian bạn lướt trừ dần vào quỹ ngay, không cần xin phiên nghỉ; một đồng hồ nhỏ trên đầu màn hình đếm số phút còn lại.</p>
+                  <h3>Tập xong mới mở app, mở app là bắt đầu trừ quỹ</h3>
+                  <p>Quỹ 120 phút tính cho cả ngày. Chưa tập hôm nay thì app bị khoá. Khi đã tập xong, mở một app trong danh sách chặn là thời gian bạn lướt trừ dần vào quỹ ngay, không cần xin phiên nghỉ; một đồng hồ nhỏ trên đầu màn hình đếm số phút còn lại.</p>
                   <ul>
-                    <li>Hết quỹ là màn khoá đóng lại tới 0:00, dù đang giữa ngày.</li>
+                    <li>Chưa tập hôm nay thì màn khoá hiện nút <strong>Đi tập</strong>; không có nút mở tiếp.</li>
+                    <li>Hết 2 giờ là màn khoá đóng lại tới 0:00, dù đang giữa ngày; tập thêm không cộng phút.</li>
                     <li>Đang chạy phiên tập trung thì app bị khoá và không trừ quỹ.</li>
-                    <li>Phiên tập trung 25/45/60 phút được 25/50/70 điểm học; buổi tập đủ 10 phút cũng có điểm.</li>
                   </ul>
                 </div>
                 <figure className="shot phone-shot step-media">
@@ -254,8 +254,9 @@ export default function Page() {
                   <h3>Màn khoá chỉ hiện khi hết đường dùng</h3>
                   <p>Màn khoá là một lớp phủ do app tự vẽ. Nó hiện tiêu đề và lý do ngay trên mặt app, không phải một trang web hay thông báo.</p>
                   <ul>
-                    <li>Đang focus hoặc đã hết quỹ: tiêu đề, lý do và thời gian còn lại tới 0:00, không có nút mở app.</li>
-                    <li>Còn quỹ thì không có màn khoá: app mở bình thường, chỉ có đồng hồ đếm ngược phía trên.</li>
+                    <li>Đang focus hoặc đã hết 2 giờ: tiêu đề, lý do và thời gian còn lại tới 0:00, không có nút mở app.</li>
+                    <li>Chưa tập hôm nay: màn khoá có nút <strong>Đi tập</strong> mở màn Buổi tập và nút <strong>Dùng app khác</strong>.</li>
+                    <li>Đã tập xong và còn giờ thì không có màn khoá: app mở bình thường, chỉ có đồng hồ đếm ngược phía trên.</li>
                     <li>Nút <strong>Dùng app khác</strong> lúc nào cũng còn và đưa bạn về màn hình chính — màn khoá không giữ bạn ở lại.</li>
                   </ul>
                 </div>
@@ -290,8 +291,8 @@ export default function Page() {
               <div className="card principle">
                 <span className="ico"><Icon name="clock" /></span>
                 <div>
-                  <h3>Quỹ dùng chung, và bạn đổi được mức</h3>
-                  <p>Một mức quỹ duy nhất dùng cho cả nhóm app đã chọn, không phải mỗi app một tiếng. Mặc định 60 phút, chỉnh được 15 đến 120 phút, và điểm học có thể thưởng thêm tới 120 phút nữa trong ngày.</p>
+                  <h3>Quỹ 2 giờ cố định, một buổi tập mở khoá</h3>
+                  <p>120 phút dùng chung cho cả nhóm app đã chọn, làm mới lúc 0:00. Camera đủ 10 điểm, giữ app tập 10 phút, hoặc chạy hết phiên focus 25 phút sẽ mở khoá mạng xã hội tới hết ngày.</p>
                 </div>
               </div>
               <div className="card principle">
@@ -365,7 +366,7 @@ export default function Page() {
                   </div>
                 </div>
                 <ul>
-                  <li>Quỹ mạng xã hội mỗi ngày, mặc định 60 phút và đổi được, cùng màn khoá trong phiên.</li>
+                  <li>Quỹ mạng xã hội cố định 2 giờ/ngày, cổng tập trước khi vào app, và màn khoá trong phiên.</li>
                   <li>Bộ thiết lập lần đầu và tự kiểm tra bản mới hằng ngày, tắt được trong Cài đặt.</li>
                   <li>Bật thêm bộ lọc 18+ thì máy cần Android 8.1 trở lên; trang web tuỳ ý vẫn thuộc về bản Windows.</li>
                   <li>Nhận diện ảnh 18+ cần Android 11 trở lên; chỉ đọc màn hình trình duyệt, YouTube và app mạng xã hội bạn chọn.</li>
@@ -416,29 +417,29 @@ export default function Page() {
               <details id="faq-quy">
                 <summary>Quỹ mạng xã hội trên điện thoại tiêu thế nào?</summary>
                 <div className="body">
-                  <p>Quỹ tính cho cả ngày. Mở một app trong danh sách chặn là thời gian lướt trừ dần vào quỹ ngay, không cần xin phiên nghỉ như bản cũ; trên đầu màn hình có đồng hồ nhỏ đếm số phút còn lại.</p>
-                  <p>Hết quỹ thì màn khoá đóng app đó và nói rõ còn bao lâu tới 0:00. Đang chạy phiên tập trung thì app bị khoá và không trừ quỹ.</p>
+                  <p>Mỗi ngày có 2 giờ dùng chung cho các app đã chọn, mở app là trừ dần ngay. Trước khi vào app, bạn cần hoàn thành một buổi tập hợp lệ trong ngày (camera đủ 10 điểm, app tập 10 phút, hoặc phiên focus 25 phút); mở khoá tới 0:00.</p>
+                  <p>Hết 2 giờ thì màn khoá đóng app đó và nói rõ còn bao lâu tới 0:00; tập thêm không cộng phút. Đang chạy phiên tập trung thì app bị khoá và không trừ quỹ.</p>
                 </div>
               </details>
               <details id="faq-diem-hoc">
-                <summary>Điểm học là gì và đổi được gì?</summary>
+                <summary>Điểm học để làm gì?</summary>
                 <div className="body">
-                  <p>Điểm học đến từ học và tập. Phiên tập trung chạy hết giờ: 25/45/60 phút được 25/50/70 điểm, dù phiên bật trên điện thoại hay trên máy tính đã ghép nối. Buổi tập đủ thời gian: 10/20/30/45/60 phút liên tục trong app tập được 20/40/50/70/100 điểm, mỗi bậc chỉ cộng thêm phần chênh nên một giờ tập ra đúng 100 điểm. Camera còn tính 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm. Cứ 5 điểm thành 1 phút quỹ thưởng — mặc định vậy và chỉnh được từ 3 tới 30 điểm một phút.</p>
-                  <p>Dừng phiên giữa chừng thì không có điểm, kể cả khi bạn đã ngồi được 20 phút. Phút thưởng cộng thẳng vào mức quỹ hôm đó nên học đủ nhiều phiên có thể mở lại app đã cạn quỹ. Điểm về 0 lúc 0:00 và trần 120 phút thưởng mỗi ngày. Muốn đổi tỷ lệ điểm thì phải qua cổng cam kết.</p>
+                  <p>Điểm học vẫn cộng từ học và tập. Phiên tập trung chạy hết giờ: 25/45/60 phút được 25/50/70 điểm, dù phiên bật trên điện thoại hay trên máy tính đã ghép nối. Buổi tập đủ thời gian: 10/20/30/45/60 phút liên tục trong app tập được 20/40/50/70/100 điểm, mỗi bậc chỉ cộng thêm phần chênh nên một giờ tập ra đúng 100 điểm. Camera còn tính 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm.</p>
+                  <p>Điểm chỉ dùng cho chuỗi ngày và thống kê, không còn đổi ra phút mạng xã hội. Dừng phiên giữa chừng thì không có điểm; điểm về 0 lúc 0:00.</p>
                 </div>
               </details>
               <details id="faq-doi-quy">
-                <summary>Đổi mức quỹ 60 phút thì làm thế nào?</summary>
+                <summary>Vì sao phải tập mới vào được mạng xã hội?</summary>
                 <div className="body">
-                  <p>Ở tab <strong>Cài đặt</strong> → <strong>Mục tiêu</strong> → <strong>Quỹ mạng xã hội</strong>. Chọn mức từ 15 đến 120 phút. Giảm có hiệu lực ngay; tăng thì app hiện ô báo "Đã hẹn mức X phút từ 0:00 hôm sau" và có nút <strong>Hủy lịch đổi</strong> nếu bạn đổi ý.</p>
-                  <p>Tăng quỹ là nới lỏng nên phải qua cổng cam kết 60 giây: đọc cảnh báo, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ đủ 60 giây. Siết mức thì làm ngay, không cần cổng.</p>
+                  <p>Mỗi ngày bạn cần một buổi tập hợp lệ để mở khoá mạng xã hội tới 0:00: camera đủ 10 điểm trong một lần bật, giữ app tập 10 phút liên tục, hoặc chạy hết một phiên tập trung (ít nhất 25 phút). Làm lại mỗi ngày và không cộng dồn sang hôm sau.</p>
+                  <p>Sau khi tập xong, bạn có đúng 120 phút dùng chung cho các app đã chọn. Hết 2 giờ là khoá tới 0:00; tập thêm cũng không cộng phút.</p>
                 </div>
               </details>
               <details id="faq-cam-ket">
                 <summary>Một lần cam kết mở được những gì?</summary>
                 <div className="body">
-                  <p>Từ bản 3.15, mọi thao tác nới lỏng trên điện thoại dùng chung một cổng: tăng quỹ, bỏ app ra khỏi danh sách bị chặn, đổi tỷ lệ điểm học và tắt hẳn bảo vệ. Bạn chỉ phải làm một lần, rồi được quyền chỉnh những thứ đó trong 10 phút; hết 10 phút thì cổng tự đóng lại.</p>
-                  <p>Siết luật thì làm ngay, không qua cổng: thêm app vào danh sách chặn, giảm quỹ, giảm tỷ lệ điểm.</p>
+                  <p>Mọi thao tác nới lỏng trên điện thoại dùng chung một cổng: bỏ app ra khỏi danh sách bị chặn, tắt bộ lọc 18+ và tắt hẳn bảo vệ. Bạn chỉ phải làm một lần, rồi được quyền chỉnh những thứ đó trong 10 phút; hết 10 phút thì cổng tự đóng lại. Cổng cam kết không thay cho buổi tập.</p>
+                  <p>Siết luật thì làm ngay, không qua cổng: thêm app vào danh sách chặn hoặc bật bộ lọc 18+.</p>
                   <p>Cổng tính cả hai đồng hồ — giờ hệ thống và thời gian máy đã bật — nên đổi giờ máy không kéo dài được thời gian mở, và khởi động lại máy thì cổng đóng sớm.</p>
                 </div>
               </details>
@@ -453,13 +454,13 @@ export default function Page() {
                 <summary>Màn khoá có giữ bạn ở lại không?</summary>
                 <div className="body">
                   <p>Không. Lớp phủ không nhận thao tác bàn phím và luôn có nút <strong>Dùng app khác</strong> đưa bạn về màn hình chính; mở lại Kỷ luật từ đó thì màn khoá tự tắt.</p>
-                  <p>Lúc đã hết quỹ hoặc đang trong phiên focus, màn khoá chỉ hiện tiêu đề, lý do và thời gian còn lại — không có nút mở tiếp app.</p>
+                  <p>Lúc đã hết 2 giờ hoặc đang trong phiên focus, màn khoá chỉ hiện tiêu đề, lý do và thời gian còn lại — không có nút mở tiếp app. Lúc chưa tập hôm nay, màn khoá có nút <strong>Đi tập</strong> để mở màn Buổi tập.</p>
                 </div>
               </details>
               <details id="faq-tat-android">
                 <summary>Tắt bảo vệ trên điện thoại mất bao lâu?</summary>
                 <div className="body">
-                  <p>Trong app là cổng cam kết chung: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Cổng này cũng chính là cổng dùng cho tăng quỹ và bỏ app bị chặn, nên nếu bạn vừa mở cổng thì tắt bảo vệ không phải chờ lại từ đầu. Không có thời gian chờ 24 giờ như trên máy tính.</p>
+                  <p>Trong app là cổng cam kết chung: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Cổng này cũng chính là cổng dùng cho bỏ app khỏi danh sách chặn, nên nếu bạn vừa mở cổng thì tắt bảo vệ không phải chờ lại từ đầu. Không có thời gian chờ 24 giờ như trên máy tính.</p>
                   <p>Thu hồi quyền Trợ năng trong Cài đặt thì dừng ngay lập tức.</p>
                 </div>
               </details>
@@ -502,7 +503,7 @@ export default function Page() {
               <details id="faq-gym">
                 <summary>Buổi gym được tính thế nào?</summary>
                 <div className="body">
-                  <p>Giữ app tập của bạn trên màn hình đủ 10 phút liên tục thì được một buổi. Rời app hoặc tắt màn hình là đếm lại từ đầu, nhưng điểm đã nhận không mất. Cùng đồng hồ đó còn tính điểm học: 10/20/30/45/60 phút = 20/40/50/70/100 điểm, đổi ra phút quỹ lướt.</p>
+                  <p>Giữ app tập của bạn trên màn hình đủ 10 phút liên tục thì được một buổi và mở khoá mạng xã hội hôm nay. Rời app hoặc tắt màn hình là đếm lại từ đầu, nhưng điểm đã nhận không mất. Cùng đồng hồ đó còn tính điểm học: 10/20/30/45/60 phút = 20/40/50/70/100 điểm, dùng cho chuỗi ngày và thống kê.</p>
                   <p>Bản 3.19–3.22 sửa màn tập camera: khung xương bám đúng người (3.21 chiếu đúng hệ tọa độ khung nhìn), khớp được làm mượt và không xoá nhịp đang đếm khi nhãn góc thoáng đổi; bảng đếm thu thành thanh mỏng khi đang tập để thấy cả bàn chân, app nhắc khi chân còn khuất. Squat khoanh tay hoặc nhìn chính diện vẫn đếm được; plank cần góc bên hông hoặc chếch 45°; chống đẩy từ 3.21 chỉ cần nửa người trên và đếm được cả chính diện khi có khớp 3D, thân phải gần song song sàn. Từ 3.22, overlay vẽ đủ khớp hai bên và chống đẩy đếm mỗi lần hạ đủ sâu rồi đẩy lên, không cần duỗi thẳng tay hết cỡ nên tập nhanh vẫn đúng. Màn tập toàn màn hình, giọng tiếng Việt đọc câu sửa tư thế khi chưa ổn (tắt được bằng nút loa). Tỉ lệ: 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm. Phải đủ nhịp động tác hoặc giữ đúng tư thế; camera dừng khi bạn bấm Dừng hay rời màn. Ảnh không lưu hoặc gửi đi; <a href="/an-toan#camera-bai-tap">xem quyền riêng tư của SDK nhận diện</a>.</p>
                 </div>
               </details>

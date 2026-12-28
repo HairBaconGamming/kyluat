@@ -9,7 +9,7 @@ from pathlib import Path
 
 import psutil
 
-from . import notify, sessions
+from . import notify, sessions, social
 from .config import Config, load_plan, load_reminders
 from .net import flush_dns
 from .schedule import current_window, window_end
@@ -57,6 +57,10 @@ class Guard:
         self.focus_active = False
         self._visual = None
         self._visual_error_at = 0.0
+        self._last_social_tick = time.monotonic()
+        self._social_phase = ""
+        self._social_foreground = False
+        self._last_social_block = 0.0
 
     def run(self) -> None:
         last_refresh = 0.0
@@ -88,6 +92,7 @@ class Guard:
             if state is not None:
                 self._enforce(label)
             self._check_visual()
+            self._check_social()
             time.sleep(self.config.poll_seconds)
 
     def _focus_state(self, now: datetime) -> tuple[str, datetime] | None:
@@ -209,6 +214,54 @@ class Guard:
                 pass
             self._visual = None
             self._visual_error_at = time.monotonic() + 600
+
+    def _check_social(self) -> None:
+        """Đếm giờ mạng xã hội khi đã tập xong; thu nhỏ cửa sổ khi chưa tập hoặc hết 2 giờ."""
+        now = datetime.now()
+        gate = social.gate(self.store, now, focus_active=self.focus_active)
+        current = time.monotonic()
+        elapsed = min(max(current - self._last_social_tick, 0.0), max(2.0, self.config.poll_seconds * 3))
+        self._last_social_tick = current
+        if not (self.config.social_apps or self.config.social_domains):
+            self._social_phase = gate
+            self._social_foreground = False
+            return
+        if gate != self._social_phase:
+            # Đổi trạng thái khoá thì DNS phải trả lời theo luật mới ngay.
+            self._social_phase = gate
+            flush_dns()
+        hwnd, process_name, title = social.foreground_window()
+        is_social = bool(hwnd) and social.is_social_foreground(self.config, process_name, title)
+        if not is_social:
+            self._social_foreground = False
+            return
+        was_social = self._social_foreground
+        self._social_foreground = True
+        if gate == "open":
+            if was_social and social.consume(self.store, elapsed, now):
+                self._social_phase = "exhausted"
+                self._block_social_window(hwnd, "exhausted")
+                flush_dns()
+            return
+        self._block_social_window(hwnd, gate)
+
+    def _block_social_window(self, hwnd: int, gate: str) -> None:
+        social.minimize_window(hwnd)
+        current = time.monotonic()
+        if current - self._last_social_block < 30:
+            return
+        self._last_social_block = current
+        if gate == "focus":
+            title = "Đang trong phiên focus"
+            detail = "Mạng xã hội tạm thu nhỏ cho tới khi hết phiên."
+        elif gate == "workout":
+            title = "Chưa tập hôm nay"
+            detail = "Chạy hết một phiên focus từ 25 phút để mở khoá mạng xã hội hôm nay."
+        else:
+            title = "Hết 2 giờ mạng xã hội"
+            detail = "Quỹ cố định 2 giờ/ngày đã dùng xong. Làm mới lúc 0:00."
+        notify.toast_async(title, detail)
+        self._log_once(f"social:{gate}", f"mạng xã hội · {title} · {detail}")
 
     def _log_once(self, key: str, message: str) -> None:
         current = time.monotonic()

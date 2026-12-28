@@ -15,7 +15,7 @@ from pathlib import Path
 
 import psutil
 
-from . import net, notify, pairing, phone_api, proc, rules, sessions
+from . import net, notify, pairing, phone_api, proc, rules, sessions, social
 from .adult_list import ADULT_DOMAINS
 from .config import Config, ConfigError, load_config, load_plan, weakening_changes
 from .config_writer import write_rules
@@ -159,6 +159,7 @@ def cmd_status(args) -> int:
     net_enabled = store.get_state(NET_ENABLED_KEY) == "1"
     print(f"Chặn web    : {'bật' if net_enabled else 'tắt'}")
     print(f"Chặn 18+    : {'bật' if approved.adult_block else 'tắt'} · {len(ADULT_DOMAINS):,} tên miền")
+    print(f"Mạng xã hội : {_social_line(store, now)}")
     print(f"Daemon      : {_daemon_status()}")
     print(f"Tự chạy     : {_task_status()}")
     print(f"Hôm nay     : {store.blocks_today()} lần chặn")
@@ -237,6 +238,7 @@ def cmd_today(args) -> int:
     study, gym, blocks = data["study"], data["gym"], data["blocks"]
     print(f"Học         : {study['today']}/{study['goal']} phút hôm nay · {study['week']}/{study['week_goal']} phút tuần · chuỗi {study['streak']} ngày")
     print(f"Gym         : {gym['week']}/{gym['goal']} buổi tuần · hôm nay {gym['today']} · chuỗi {gym['streak_weeks']} tuần")
+    print(f"Mạng xã hội : {_social_line(store, now)}")
     print(f"Chặn hôm nay: {blocks['today']} lần")
     if study["missed"]:
         print("Thiếu học   : " + ", ".join(day_label(date.fromisoformat(item)) for item in study["missed"]))
@@ -936,6 +938,19 @@ def _restart_daemon() -> None:
 def approved_domain_count(store: Store) -> int:
     approved_json = store.get_state(APPROVED_KEY)
     return len(Config.from_json(approved_json).web_domains) if approved_json else 0
+
+
+def _social_line(store: Store, now: datetime) -> str:
+    state = social.status(store, now)
+    used_min = state.used_seconds // 60
+    left_min = (state.remaining_seconds + 59) // 60
+    if state.remaining_seconds <= 0:
+        head = "hết 2 giờ hôm nay"
+    elif not state.workout_done:
+        head = "chưa tập (cần phiên focus ≥25 phút)"
+    else:
+        head = "đã mở khoá hôm nay"
+    return f"{head} · dùng {used_min}/120 phút · còn {left_min} phút"
 
 
 def _focus_line(approved: Config, now: datetime) -> str:

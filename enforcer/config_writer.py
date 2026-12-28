@@ -32,6 +32,9 @@ def write_rules(path: Path, config: Config) -> None:
     web["domains"] = list(config.web_domains)
     web["adult"] = config.adult_block
     web["visual"] = config.adult_visual
+    social = _table(doc, "social")
+    social["apps"] = list(config.social_apps)
+    social["domains"] = list(config.social_domains)
 
     windows = tomlkit.aot()
     for window in config.windows:

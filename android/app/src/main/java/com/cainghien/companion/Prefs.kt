@@ -67,18 +67,10 @@ class Prefs(context: Context) {
         get() = store.getInt("study_points_today", 0)
         set(value) = store.edit().putInt("study_points_today", value.coerceAtLeast(0)).apply()
 
-    /** Bao nhiêu điểm học thì đổi được 1 phút quỹ. Giảm số này là nới luật, phải qua cổng 60 giây. */
-    var pointsPerMinute: Int
-        get() = store.getInt("points_per_minute", DEFAULT_POINTS_PER_MINUTE)
-        set(value) = store.edit().putInt("points_per_minute", value.coerceIn(1, 120)).apply()
-
-    var quotaMinutes: Int
-        get() = store.getInt("quota_minutes", DEFAULT_QUOTA_MINUTES)
-        set(value) = store.edit().putInt("quota_minutes", value).apply()
-
-    var quotaPendingMinutes: Int
-        get() = store.getInt("quota_pending_minutes", 0)
-        set(value) = store.edit().putInt("quota_pending_minutes", value).apply()
+    /** Ngày đã hoàn thành buổi tập hợp lệ gần nhất, dạng yyyy-MM-dd. Không có thì rỗng. */
+    var workoutDoneDate: String
+        get() = store.getString("workout_done_date", "") ?: ""
+        set(value) = store.edit().putString("workout_done_date", value).apply()
 
     /**
      * Cổng 60 giây: một lần cam kết mở quyền chỉnh mọi luật nới trong [UNLOCK_MINUTES] phút.
@@ -272,7 +264,6 @@ class Prefs(context: Context) {
 
     companion object {
         const val DEFAULT_GYM = "com.google.android.apps.fitness"
-        const val DEFAULT_QUOTA_MINUTES = 60
         val DEFAULT_SOCIAL = setOf(
             "com.zhiliaoapp.musically",
             "com.google.android.youtube",

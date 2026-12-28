@@ -19,7 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Cổng 60 giây hợp nhất: mọi luật "nới" (tắt bảo vệ, tăng quỹ, bỏ chặn app, hạ tỷ lệ quy đổi điểm)
+ * Cổng 60 giây hợp nhất: mọi luật "nới" (tắt bảo vệ, bỏ chặn app, tắt bộ lọc 18+)
  * đều đi qua đúng một lần cam kết. Qua cổng một lần thì được chỉnh tất cả trong
  * [UNLOCK_MINUTES] phút, khỏi phải cam kết lại cho từng mục.
  *
@@ -86,7 +86,7 @@ class UnlockActivity : Activity() {
                 buddy -> "Ngừng chia sẻ là bỏ đi người đang giúp bạn giữ ranh giới. Người ấy sẽ nhận tin cuối, " +
                     "và kênh riêng của hai người bị xoá khỏi máy."
                 else -> "Qua cổng một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: " +
-                    "tăng quỹ, bỏ chặn app, hạ tỷ lệ quy đổi điểm. Hết giờ Kỷ luật tự khoá lại."
+                    "bỏ chặn app, tắt bộ lọc 18+. Hết giờ Kỷ luật tự khoá lại."
             },
         ))
 
@@ -128,7 +128,7 @@ class UnlockActivity : Activity() {
             group.addView(lockRow)
             val safeRow = Ui.row(this, Ui.tile(this, R.drawable.ic_shield_check, Tone.ACCENT))
             safeRow.title("Siết luật thì luôn miễn phí")
-            safeRow.subtitle("Giảm quỹ, chặn thêm app, tăng tỷ lệ điểm không cần qua cổng.")
+            safeRow.subtitle("Chặn thêm app hoặc bật lọc 18+ không cần qua cổng.")
             group.addView(safeRow)
         }
         container.addView(group)

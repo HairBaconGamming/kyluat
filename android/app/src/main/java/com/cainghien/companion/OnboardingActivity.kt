@@ -32,12 +32,10 @@ class OnboardingActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var secure: SecureStore
-    private lateinit var quota: QuotaManager
     private val executor = Executors.newSingleThreadExecutor()
     private val icons = LruCache<String, Drawable.ConstantState>(80)
     private var apps: List<AppEntry>? = null
     private var step = 0
-    private var quotaChoice = 60
     private var destroyed = false
     private var appQuery = ""
     private var pendingUnlockAction: (() -> Unit)? = null
@@ -49,12 +47,9 @@ class OnboardingActivity : Activity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         secure = SecureStore(this)
-        quota = QuotaManager(prefs)
         Ui.chrome(this)
-        quotaChoice = quota.limitMinutes
         if (savedInstanceState != null) {
             step = savedInstanceState.getInt("step", 0)
-            quotaChoice = savedInstanceState.getInt("quota", quotaChoice)
             appQuery = savedInstanceState.getString("app_query", "") ?: ""
         }
         if (!prefs.onboardingDone && prefs.looksUntouched() && secure.load() == null) {
@@ -67,7 +62,6 @@ class OnboardingActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("step", step)
-        outState.putInt("quota", quotaChoice)
         outState.putString("app_query", appQuery)
     }
 
@@ -517,38 +511,26 @@ class OnboardingActivity : Activity() {
     private fun quotaStep(body: LinearLayout) {
         heading(
             body,
-            "Bao nhiêu phút lướt\nmạng xã hội mỗi ngày?",
-            "Một quỹ dùng chung cho cả nhóm app. Mặc định 60 phút, đổi sau vẫn được.",
+            "2 giờ mạng xã hội\nvà một buổi tập mỗi ngày",
+            "Mỗi ngày bạn có 2 giờ cho tất cả app đã chọn. Muốn mở app, hãy tập xong một buổi trước. Quỹ làm mới lúc 0:00.",
         )
-        if (prefs.onboardingDone) {
-            val row = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.ACCENT))
-            row.title("Quỹ mạng xã hội")
-            row.subtitle("${quota.limitMinutes} phút mỗi ngày")
-            row.status("Đổi", Ui.TEXT_3)
-            row.trailing(Ui.chevron(this))
-            row.setPadding(dp(13), dp(12), dp(13), dp(12))
-            row.background = Ui.ripple(Ui.rounded(Ui.SURFACE, 15, this, Ui.LINE), 0x12000000)
-            row.isClickable = true
-            row.isFocusable = true
-            row.setOnClickListener { startActivity(Intent(this, QuotaActivity::class.java)) }
-            body.addView(row.withBottomMargin(11))
-            body.addView(note("Đổi mức ở màn Quỹ để áp dụng đúng quy tắc tăng và giảm."))
-        } else {
-            val chips = LinearLayout(this)
-            chips.orientation = LinearLayout.VERTICAL
-            chips.setPadding(0, dp(14), 0, 0)
-            for (rowIndex in 0 until 2) {
-                val row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                for (column in 0 until 4) {
-                    val minutes = 15 + (rowIndex * 4 + column) * 15
-                    row.addView(quotaChip(minutes))
-                }
-                chips.addView(row)
-            }
-            body.addView(chips)
-            addTop(body, note("Tăng mức phải chờ 0:00 hôm sau; giảm mức có hiệu lực ngay. Quỹ làm mới lúc 0:00 theo ngày trên máy."), 10)
-        }
+        val rules = Ui.group(this)
+        val quotaRow = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.ACCENT))
+        quotaRow.title("Quỹ mạng xã hội")
+        quotaRow.subtitle("2 giờ mỗi ngày · cố định, dùng chung")
+        quotaRow.status("2 giờ", Ui.TEXT_3)
+        rules.addView(quotaRow)
+        val gateRow = Ui.row(this, Ui.tile(this, R.drawable.ic_dumbbell, Tone.ACCENT))
+        gateRow.title("Cổng tập mỗi ngày")
+        gateRow.subtitle("Camera 10 điểm · app tập 10 phút · focus 25 phút")
+        gateRow.status("Bắt buộc", Ui.WARN)
+        rules.addView(gateRow)
+        val pointsRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flash, Tone.NEUTRAL))
+        pointsRow.title("Điểm học")
+        pointsRow.subtitle("Tính chuỗi ngày và thống kê")
+        pointsRow.status("Không đổi phút", Ui.TEXT_3)
+        rules.addView(pointsRow)
+        addTop(body, rules, 14)
 
         val gym = Ui.row(this, Ui.tile(this, R.drawable.ic_dumbbell, Tone.ACCENT))
         gym.title("App tập gym")
@@ -562,33 +544,9 @@ class OnboardingActivity : Activity() {
         gym.setOnClickListener { startActivity(Intent(this, GymPickerActivity::class.java)) }
         body.addView(gym.withTopMargin(12))
 
-        val hint = Ui.label(this, "Giữ app tập trên màn hình đủ 10 phút liên tục mới tính một buổi.", 12f, Ui.TEXT_3)
+        val hint = Ui.label(this, "Giữ app tập đủ 10 phút liên tục để tính một buổi. Hết 2 giờ là khoá tới 0:00 hôm sau.", 12f, Ui.TEXT_3)
         hint.setPadding(0, dp(8), 0, 0)
         body.addView(hint)
-    }
-
-    private fun quotaChip(minutes: Int): View {
-        val selected = quotaChoice == minutes
-        val chip = Ui.label(this, "$minutes phút", 13f, if (selected) Color.WHITE else Ui.TEXT, true)
-        chip.gravity = Gravity.CENTER
-        chip.background = Ui.ripple(
-            Ui.rounded(if (selected) Ui.ACCENT else Ui.SURFACE, 12, this, if (selected) Ui.ACCENT else Ui.LINE),
-            0x14000000,
-        )
-        chip.isClickable = true
-        chip.isFocusable = true
-        chip.setOnClickListener {
-            quotaChoice = minutes
-            quota.applyNow(minutes)
-            render()
-        }
-        return chip.withLayoutParams(
-            LinearLayout.LayoutParams(0, dp(44), 1f).apply {
-                leftMargin = dp(4)
-                rightMargin = dp(4)
-                bottomMargin = dp(8)
-            }
-        )
     }
 
     private fun optionalStep(body: LinearLayout) {
@@ -685,7 +643,7 @@ class OnboardingActivity : Activity() {
             if (prefs.socialPackages.isEmpty()) "Chưa chọn" else "${prefs.socialPackages.size} app",
             prefs.socialPackages.isEmpty(), 2,
         )
-        addSummaryRow(card, "Quỹ mỗi ngày", "${quota.limitMinutes} phút", false, 3)
+        addSummaryRow(card, "Luật mạng xã hội", "2 giờ/ngày + tập mỗi ngày", false, 3)
         addSummaryRow(card, "App tập gym", Apps.label(this, prefs.gymPackage), false, 3)
         val pair = secure.load() != null
         addSummaryRow(
@@ -760,7 +718,7 @@ class OnboardingActivity : Activity() {
         chips.orientation = LinearLayout.HORIZONTAL
         chips.gravity = Gravity.CENTER
         chips.addView(Ui.pill(this, "${prefs.socialPackages.size} app bị khoá", Tone.ACCENT, false))
-        chips.addView(Ui.pill(this, "${quota.limitMinutes} phút mỗi ngày", Tone.ACCENT, false), LinearLayout.LayoutParams(
+        chips.addView(Ui.pill(this, "2 giờ mỗi ngày", Tone.ACCENT, false), LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { leftMargin = dp(6) })
         if (prefs.adultFilterEnabled) {
@@ -804,7 +762,7 @@ class OnboardingActivity : Activity() {
                 primary = { step = 3; render() }
             }
             3 -> {
-                label = "Tiếp tục"; hint = "Quỹ ${quota.limitMinutes} phút mỗi ngày."; warn = false
+                label = "Tiếp tục"; hint = "2 giờ mỗi ngày · cần tập xong mới vào mạng xã hội."; warn = false
                 primary = { step = 4; render() }
             }
             4 -> {

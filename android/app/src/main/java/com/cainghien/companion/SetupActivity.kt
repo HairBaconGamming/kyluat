@@ -297,9 +297,9 @@ class SetupActivity : Activity() {
             when {
                 !prefs.protectionEnabled -> "Bảo vệ đang tắt. Bật lại trong Cài đặt khi bạn sẵn sàng."
                 pair == null ->
-                    "Quỹ ${QuotaManager(prefs).limitMinutes} phút và phiên focus chạy ngay trên điện thoại, không cần máy tính."
+                    "Quỹ cố định 2 giờ và cổng tập chạy ngay trên điện thoại, không cần máy tính."
                 else ->
-                    "Quỹ ${QuotaManager(prefs).limitMinutes} phút và phiên focus đã hoạt động trên điện thoại này."
+                    "Quỹ cố định 2 giờ và cổng tập đã hoạt động trên điện thoại này."
             },
             12.5f,
             Ui.TEXT_3

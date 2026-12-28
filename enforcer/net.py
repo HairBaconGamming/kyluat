@@ -13,9 +13,11 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from datetime import datetime
+
 from dnslib import A, AAAA, QTYPE, RR, DNSRecord
 
-from . import proc
+from . import proc, social
 from .adult_list import ADULT_DOMAINS
 from .config import Config
 from .store import Store
@@ -146,6 +148,10 @@ class Sinkhole:
             return True
         if not self.get_blocking():
             return False
+        # Mạng xã hội bị chặn khi chưa tập hôm nay hoặc đã dùng hết 2 giờ.
+        if config.social_domains and any(domain_matches(qname, domain) for domain in config.social_domains):
+            if social.web_blocked(self.store, datetime.now()):
+                return True
         if not config.web_domains:
             return False
         return any(domain_matches(qname, domain) for domain in config.web_domains)
