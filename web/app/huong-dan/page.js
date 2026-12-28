@@ -1,4 +1,5 @@
 import Icon from "@/components/icon";
+import { ANDROID } from "@/lib/site";
 
 export const metadata = {
   title: "Hướng dẫn",
@@ -7,6 +8,9 @@ export const metadata = {
   alternates: { canonical: "/huong-dan" },
   openGraph: { title: "Hướng dẫn cài Kỷ luật", description: "Sáu bước cho Windows, chín bước cho Android.", url: "/huong-dan" },
 };
+
+const APK_FILENAME = ANDROID.file;
+const APK_URL = ANDROID.url;
 
 export default function Page() {
   return (
@@ -85,7 +89,12 @@ export default function Page() {
 
             <div className="block">
               <h3>1. Cài file APK</h3>
-              <p>Tải <code>kyluat-android-v3.26.apk</code> sang điện thoại và mở file. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
+              <p>Tải <code>{APK_FILENAME}</code> từ <a href={APK_URL} target="_blank" rel="noopener">release GitHub v3.27</a> rồi mở file trên điện thoại. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
+              <p><a className="btn primary" href={APK_URL} target="_blank" rel="noopener">Tải app-release.apk (3.27)</a></p>
+              <p className="note warn">
+                <Icon name="alert" />
+                <span>APK là file Android, không chạy trên web. Trang này chỉ dán link để tải; mở link bằng trình duyệt không cài được app. Cần một điện thoại Android 8.0 trở lên.</span>
+              </p>
               <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>.</p>
               <p>Android 8.0 trở lên. Không lên CH Play.</p>
               <p>File phát hành trên GitHub nên Google không nhận ra người gửi và hiện cảnh báo <strong>Ứng dụng chưa được xác minh</strong>; trên vài máy phải bấm <strong>Chi tiết khác</strong> rồi mới thấy <strong>Vẫn cài</strong>. Trước khi bấm, so dãy SHA-256 ở trang <a href="/tai-nguyen">Tải về</a> với file vừa tải để chắc nó không bị sửa giữa đường.</p>
@@ -164,7 +173,7 @@ export default function Page() {
               <p>Vào <strong>Cài đặt</strong> → <strong>Bạn đồng hành</strong> → <strong>Chia sẻ tiến độ</strong>, nhập tên bạn muốn người kia thấy rồi bấm tạo lời mời. App đưa ra mã QR và một cái link; gửi cho người bạn muốn nhờ giữ ranh giới cùng.</p>
               <p>Người ấy <strong>không cần cài Kỷ luật</strong>: chỉ cần app ntfy miễn phí, hoặc mở link bằng trình duyệt là đọc được tin. Không có tài khoản, không có máy chủ của tác giả.</p>
               <p>Tin gửi đi gồm: lúc bạn tắt bảo vệ hoặc nới luật, lúc chuỗi gãy hoặc vừa dùng một ngày cứu, tổng kết cuối ngày (chuỗi, điểm học, số phút mạng xã hội đã dùng), và một tin nhắc khoảng 21 giờ khi ngày sắp gãy mà bạn chưa đạt. Không có tên ứng dụng, không có nội dung màn hình, không có ảnh.</p>
-              <p><strong>Ai có link đều đọc được tin</strong>, vì kênh trên ntfy là kênh công cộng. Chỉ gửi cho đúng người, đừng đăng công khai. Muốn dừng thì bấm <strong>Ngừng chia sẻ</strong> và qua cổng cam kết 60 giây; người ấy nhận một tin cuối, kênh bị xoá khỏi máy, còn chuỗi và ngày cứu của bạn vẫn giữ.</p>
+              <p><strong>Ai có link đều đọc được</strong>, vì kênh trên ntfy là kênh công cộng. Chỉ gửi cho đúng người, đừng đăng công khai. Muốn dừng thì bấm <strong>Ngừng chia sẻ</strong> và qua cổng cam kết 60 giây; người ấy nhận một tin cuối, kênh bị xoá khỏi máy, còn chuỗi và ngày cứu của bạn vẫn giữ.</p>
             </div>
 
             <div className="block">

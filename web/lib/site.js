@@ -38,7 +38,22 @@ export const WINDOWS_ZIP = {
   sha256: "d7a7f5effce99c260ba13bf17074f956bb54ce4f9907ed76cc84e3db7002bce7",
 };
 
+// Bản 3.27: build từ commit c7001db, versionCode 31, versionName 3.27.
+// File APK nằm ở repo local; người dùng tải qua asset của release GitHub.
+const RELEASE_327 = "https://github.com/HairBaconGamming/kyluat/releases/tag/c7001db";
+const APK_FILE = "app-release.apk";
+
 export const ANDROID = {
+  file: APK_FILE,
+  url: `${RELEASE_327}/download/${APK_FILE}`,
+  size: "60,66 MB",
+  note: "phiên bản 3.27 (số 31)",
+  bytes: "60.662.777",
+  sha256: "bcaf7234571f531614e5fc6dcbb5d1f83ba27a701ba364b854bcc069921516da",
+};
+
+// Bản 3.26 cũ để trỏ link đúng, tránh link chết nếu ai vẫn lưu đường cũ.
+const LEGACY_ANDROID = {
   file: "kyluat-android-v3.26.apk",
   url: `${RELEASE}/kyluat-android-v3.26.apk`,
   size: "60,66 MB",
@@ -46,3 +61,4 @@ export const ANDROID = {
   bytes: "60.662.705",
   sha256: "dac389efe3165055d8ef2305759ba4a29093efa5d293b1e54afb4f4257ee83f5",
 };
+
