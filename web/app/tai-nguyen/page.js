@@ -82,7 +82,7 @@ export default function Page() {
                 <span className="ico"><Icon name="phone" /></span>
                 <div>
                   <h3>Android 8.0 trở lên</h3>
-                  <p className="lede sm">Cài file APK thủ công. Không lên CH Play.</p>
+                  <p className="lede sm">Cài file APK thủ công. Không lên CH Play. APK là file Android, không chạy trên web; trang này chỉ dán link để tải.</p>
                 </div>
               </div>
               <div className="file">
@@ -96,11 +96,11 @@ export default function Page() {
                   <h3>Cài thế nào</h3>
                   <ul>
                     <li>Mở file vừa tải, cho phép "cài từ nguồn không xác định" nếu máy hỏi.</li>
-                    <li>Bật Quyền Trợ năng cho Kỷ luật trong phần Cài đặt điện thoại.</li>
+                    <li>Bật Quyền Trợ năng cho Kỷ luật trong phần Cài đặt điện thoại. Khi bảo vệ đang bật, mở Trợ năng phải qua cổng cam kết 60 giây.</li>
                     <li>Muốn lọc nội dung 18+ thì gạt thêm <strong>Chặn trang người lớn</strong> ở tab <strong>Bảo vệ</strong>; mục này cần Android 8.1 trở lên.</li>
                     <li>Android 11 trở lên có thêm công tắc <strong>Chặn ảnh 18+ trên màn hình</strong>: chỉ đọc màn hình trình duyệt, YouTube và app mạng xã hội bạn chọn, ảnh không lưu và không gửi đi.</li>
-                    <li>Đã cài bản cũ thì cài đè được, dữ liệu giữ nguyên.</li>
-                    <li>Lần mở đầu tiên có bộ thiết lập 5 bước; mở lại được từ <strong>Cài đặt</strong>.</li>
+                    <li>Đã cài bản cũ thì cài đè được, dữ liệu giữ nguyên. Lần mở đầu tiên vào Cài đặt → Quyền để màn khoá và cổng 60 giây hoạt động; nếu máy đã cài trước 3.28, mở <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập lại số ban đầu.</li>
+                    <li>Lần mở đầu tiên có bộ thiết lập; mở lại được từ <strong>Cài đặt</strong>.</li>
                     <li>Tự kiểm tra bản mới hằng ngày khi bạn để bật, tắt được trong <strong>Cài đặt</strong>.</li>
                     <li>Từ 3.26 có thẻ <strong>chuỗi ngày kèm ngày cứu</strong> ở tab Hôm nay, <strong>Bạn đồng hành</strong> để chia sẻ tiến độ cho một người (tuỳ chọn, mặc định tắt), và widget <strong>Chuỗi ngày</strong> cho màn hình chính.</li>
                     <li>Từ 3.26, khi bảo vệ bật mà Trợ năng tắt thì mở khoá máy là app tự mở để nhắc. Có một thông báo nền kèm nút <strong>Tắt nhắc</strong>; gạt công tắc <strong>Tự mở khi mở khoá máy</strong> trong <strong>Cài đặt</strong> → <strong>Quyền</strong> là dừng.</li>
@@ -132,6 +132,12 @@ export default function Page() {
                   <tr><th scope="col">Bản</th><th scope="col">Ngày</th><th scope="col">Thay đổi</th></tr>
                 </thead>
                 <tbody>
+                  <tr>
+                    <td className="yes">Android 3.28</td>
+                    <td>29/12/2026</td>
+                    <td><strong>Hạn mức giảm dần từ số bạn nhập, khung giờ tập riêng từng thứ, và màn khoá chặn Trợ năng.</strong> Hạn mức bắt đầu từ số bạn nhập lúc cài, giảm 30 phút mỗi ngày tới khi còn 2 giờ/ngày rồi dừng; đếm từ 0:00 kể cả ngày không mở app, người chưa nhập lấy 2 giờ/ngày, và 120 phút vẫn là sàn chứ không phải mức cố định. Trong khung giờ tập, chưa tập xong thì app bị khoá; đổi khung giờ phải qua cổng cam kết 60 giây. Khi bảo vệ đang bật, mở <strong>Trợ năng</strong> trong Cài đặt cũng phải qua cổng đó; tắt bảo vệ bằng app hay thu hồi quyền thì vẫn 60 giây, còn tắt quyền Trợ năng thì dừng ngay. Có màn <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem vài ngày tới và nhập lại số ban đầu; qua cổng 60 giây hoặc khi bảo vệ đang tắt. 206 unit test chạy trên JVM, gồm các test cho luật lộ trình, khung giờ và cổng Trợ năng. Chưa kiểm chứng trên điện thoại thật.</td>
+                  </tr>
+
                   <tr>
                     <td className="yes">Android 3.26</td>
                     <td>16/11/2026</td>

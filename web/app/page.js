@@ -43,7 +43,7 @@ export default function Page() {
             <div className="grid three">
               <div className="card stat">
                 <p className="big">120 <span>phút</span></p>
-                <p>Quỹ mạng xã hội cố định mỗi ngày trên điện thoại, trừ ngay khi bạn mở app. Muốn mở app, hãy tập xong một buổi trước; điểm học không còn đổi ra phút.</p>
+                <p>Hạn mức hôm nay bắt đầu từ số bạn nhập lúc cài, giảm 30 phút mỗi ngày tới khi còn 2 giờ/ngày rồi dừng; đếm từ 0:00, kể cả ngày không mở app. Người chưa nhập lấy 2 giờ/ngày. Trên điện thoại, trong khung giờ tập phải tập xong một buổi mới vào được app; điểm học không đổi ra phút.</p>
               </div>
               <div className="card stat">
                 <p className="big">10 <span>phút</span></p>
@@ -147,7 +147,7 @@ export default function Page() {
                 <span className="ico"><Icon name="chart" /></span>
                 <div>
                   <h3>Không can thiệp hệ thống</h3>
-                  <p>Điện thoại đếm quỹ mạng xã hội 2 giờ của cả ngày và phủ màn khoá khi bạn đang tập trung, chưa tập hôm nay hoặc đã hết quỹ. Bộ lọc 18+ là đường hầm DNS tự chọn, tắt một chạm là máy về như cũ; lớp nhận diện ảnh là công tắc riêng, mặc định tắt và chỉ đọc màn hình trình duyệt, mạng xã hội khi bạn bật. Cuộc gọi, Tin nhắn, Cài đặt và màn hình chính luôn mở. Bước cản gỡ cài đặt cũng là tuỳ chọn, mặc định tắt và Android luôn cho tắt trong Cài đặt.</p>
+                  <p>Điện thoại đếm hạn mức mạng xã hội của cả ngày (bắt đầu từ số bạn nhập, giảm 30 phút mỗi ngày tới 2 giờ) và phủ màn khoá khi bạn đang tập trung, chưa tập trong khung giờ hoặc đã hết hạn mức. Bộ lọc 18+ là đường hầm DNS tự chọn, tắt một chạm là máy về như cũ; lớp nhận diện ảnh là công tắc riêng, mặc định tắt và chỉ đọc màn hình trình duyệt, mạng xã hội khi bạn bật. Cuộc gọi, Tin nhắn và màn hình chính luôn mở. Cài đặt vẫn mở được, nhưng khi bảo vệ đang bật thì vào Trợ năng phải qua cổng cam kết 60 giây, trừ khi bạn tắt bảo vệ. Bước cản gỡ cài đặt cũng là tuỳ chọn, mặc định tắt và Android luôn cho tắt trong Cài đặt.</p>
                 </div>
               </div>
             </div>
@@ -213,8 +213,8 @@ export default function Page() {
           <div className="wrap">
             <div className="head">
               <p className="eyebrow">Cách hoạt động · Android</p>
-              <h2>Trên điện thoại: tập xong mới mở mạng xã hội, mỗi ngày 2 giờ</h2>
-              <p className="lede">Quỹ cố định 120 phút cho cả ngày, trừ dần ngay khi bạn mở app trong danh sách chặn. Chưa tập hôm nay thì app mạng xã hội bị khoá; tập xong một buổi là mở khoá tới 0:00.</p>
+              <h2>Trên điện thoại: hạn mức giảm dần, tập xong mới mở app</h2>
+              <p className="lede">Hạn mức bắt đầu từ số bạn nhập lúc cài, giảm 30 phút mỗi ngày tới khi còn 2 giờ/ngày rồi dừng. Trong khung giờ tập, chưa tập xong thì app bị khoá; tập xong một buổi là mở khoá tới 0:00.</p>
             </div>
             <div className="steps">
               <div className="step">
@@ -235,12 +235,12 @@ export default function Page() {
               <div className="step">
                 <div>
                   <span className="num">2</span>
-                  <h3>Tập xong mới mở app, mở app là bắt đầu trừ quỹ</h3>
-                  <p>Quỹ 120 phút tính cho cả ngày. Chưa tập hôm nay thì app bị khoá. Khi đã tập xong, mở một app trong danh sách chặn là thời gian bạn lướt trừ dần vào quỹ ngay, không cần xin phiên nghỉ; một đồng hồ nhỏ trên đầu màn hình đếm số phút còn lại.</p>
+                  <h3>Tập xong mới mở app, mở app là bắt đầu trừ hạn mức</h3>
+                  <p>Hạn mức ngày hôm nay tính cho cả danh sách app đã chọn. Chưa tập trong khung giờ thì app bị khoá. Khi đã tập xong, mở một app trong danh sách chặn là thời gian bạn lướt trừ dần vào hạn mức ngay, không cần xin phiên nghỉ; một đồng hồ nhỏ trên đầu màn hình đếm số phút còn lại.</p>
                   <ul>
-                    <li>Chưa tập hôm nay thì màn khoá hiện nút <strong>Đi tập</strong>; không có nút mở tiếp.</li>
+                    <li>Chưa tập trong khung giờ hôm nay thì màn khoá hiện nút <strong>Đi tập</strong>; không có nút mở tiếp.</li>
                     <li>Hết 2 giờ là màn khoá đóng lại tới 0:00, dù đang giữa ngày; tập thêm không cộng phút.</li>
-                    <li>Đang chạy phiên tập trung thì app bị khoá và không trừ quỹ.</li>
+                    <li>Đang chạy phiên tập trung thì app bị khoá và không trừ hạn mức.</li>
                   </ul>
                 </div>
                 <figure className="shot phone-shot step-media">
@@ -254,8 +254,8 @@ export default function Page() {
                   <h3>Màn khoá chỉ hiện khi hết đường dùng</h3>
                   <p>Màn khoá là một lớp phủ do app tự vẽ. Nó hiện tiêu đề và lý do ngay trên mặt app, không phải một trang web hay thông báo.</p>
                   <ul>
-                    <li>Đang focus hoặc đã hết 2 giờ: tiêu đề, lý do và thời gian còn lại tới 0:00, không có nút mở app.</li>
-                    <li>Chưa tập hôm nay: màn khoá có nút <strong>Đi tập</strong> mở màn Buổi tập và nút <strong>Dùng app khác</strong>.</li>
+                    <li>Đang focus hoặc đã hết hạn mức: tiêu đề, lý do và thời gian còn lại tới 0:00, không có nút mở app.</li>
+                    <li>Chưa tập trong khung giờ hôm nay: màn khoá có nút <strong>Đi tập</strong> mở màn Buổi tập và nút <strong>Dùng app khác</strong>.</li>
                     <li>Đã tập xong và còn giờ thì không có màn khoá: app mở bình thường, chỉ có đồng hồ đếm ngược phía trên.</li>
                     <li>Nút <strong>Dùng app khác</strong> lúc nào cũng còn và đưa bạn về màn hình chính — màn khoá không giữ bạn ở lại.</li>
                   </ul>
@@ -271,7 +271,7 @@ export default function Page() {
                 <span className="ico"><Icon name="phone" /></span>
                 <div>
                   <h3>Chặn được cả khi không có máy tính</h3>
-                  <p>Quỹ, danh sách chặn và màn khoá chạy hoàn toàn trên điện thoại. Mất Wi-Fi thì luật vẫn còn, ghép nối chỉ để nhìn lịch học và lịch tập chung với máy tính.</p>
+                  <p>Hạn mức, danh sách chặn và màn khoá chạy hoàn toàn trên điện thoại. Mất Wi-Fi thì luật vẫn còn, ghép nối chỉ để nhìn lịch học và lịch tập chung với máy tính.</p>
                 </div>
               </div>
               <div className="card principle">
@@ -291,8 +291,8 @@ export default function Page() {
               <div className="card principle">
                 <span className="ico"><Icon name="clock" /></span>
                 <div>
-                  <h3>Quỹ 2 giờ cố định, một buổi tập mở khoá</h3>
-                  <p>120 phút dùng chung cho cả nhóm app đã chọn, làm mới lúc 0:00. Camera đủ 10 điểm, giữ app tập 10 phút, hoặc chạy hết phiên focus 25 phút sẽ mở khoá mạng xã hội tới hết ngày.</p>
+                  <h3>Hạn mức giảm dần, một buổi tập trong khung giờ mở khoá</h3>
+                  <p>Hạn mức ngày hôm nay dùng chung cho cả nhóm app đã chọn, làm mới lúc 0:00 và giảm 30 phút so với hôm trước cho tới khi còn 2 giờ/ngày. Trong khung giờ tập, camera đủ 10 điểm, giữ app tập 10 phút, hoặc chạy hết phiên focus 25 phút sẽ mở khoá mạng xã hội tới hết ngày; ngoài khung giờ mạng xã hội vẫn trừ hạn mức.</p>
                 </div>
               </div>
               <div className="card principle">
@@ -366,7 +366,7 @@ export default function Page() {
                   </div>
                 </div>
                 <ul>
-                  <li>Quỹ mạng xã hội cố định 2 giờ/ngày, cổng tập trước khi vào app, và màn khoá trong phiên.</li>
+                  <li>Hạn mức giảm 30 phút mỗi ngày tới 2 giờ/ngày, cổng tập trong khung giờ theo từng thứ, và màn khoá trong phiên.</li>
                   <li>Bộ thiết lập lần đầu và tự kiểm tra bản mới hằng ngày, tắt được trong Cài đặt.</li>
                   <li>Bật thêm bộ lọc 18+ thì máy cần Android 8.1 trở lên; trang web tuỳ ý vẫn thuộc về bản Windows.</li>
                   <li>Nhận diện ảnh 18+ cần Android 11 trở lên; chỉ đọc màn hình trình duyệt, YouTube và app mạng xã hội bạn chọn.</li>
@@ -417,7 +417,7 @@ export default function Page() {
               <details id="faq-quy">
                 <summary>Quỹ mạng xã hội trên điện thoại tiêu thế nào?</summary>
                 <div className="body">
-                  <p>Mỗi ngày có 2 giờ dùng chung cho các app đã chọn, mở app là trừ dần ngay. Trước khi vào app, bạn cần hoàn thành một buổi tập hợp lệ trong ngày (camera đủ 10 điểm, app tập 10 phút, hoặc phiên focus 25 phút); mở khoá tới 0:00.</p>
+                  <p>Hạn mức bắt đầu từ số bạn nhập lúc thiết lập, mỗi ngày giảm 30 phút cho tới khi còn 2 giờ/ngày rồi dừng. Mở app là trừ dần ngay. Trong khung giờ tập riêng của từng thứ (mặc định 17:00–20:00, sửa trong Cài đặt → Khung giờ tập), trước khi vào app bạn cần hoàn thành một buổi tập hợp lệ (camera đủ 10 điểm, app tập 10 phút, hoặc phiên focus 25 phút); mở khoá tới 0:00. Ngoài khung giờ mạng xã hội vẫn trừ hạn mức, buổi tập ngoài giờ chỉ cộng điểm.</p>
                   <p>Hết 2 giờ thì màn khoá đóng app đó và nói rõ còn bao lâu tới 0:00; tập thêm không cộng phút. Đang chạy phiên tập trung thì app bị khoá và không trừ quỹ.</p>
                 </div>
               </details>
@@ -432,13 +432,13 @@ export default function Page() {
                 <summary>Vì sao phải tập mới vào được mạng xã hội?</summary>
                 <div className="body">
                   <p>Mỗi ngày bạn cần một buổi tập hợp lệ để mở khoá mạng xã hội tới 0:00: camera đủ 10 điểm trong một lần bật, giữ app tập 10 phút liên tục, hoặc chạy hết một phiên tập trung (ít nhất 25 phút). Làm lại mỗi ngày và không cộng dồn sang hôm sau.</p>
-                  <p>Sau khi tập xong, bạn có đúng 120 phút dùng chung cho các app đã chọn. Hết 2 giờ là khoá tới 0:00; tập thêm cũng không cộng phút.</p>
+                  <p>Sau khi tập xong trong khung giờ, bạn dùng hạn mức ngày hôm nay cho các app đã chọn. Hết hạn mức là khoá tới 0:00; tập thêm không cộng phút, và hôm sau phải tập lại trong khung giờ mới.</p>
                 </div>
               </details>
               <details id="faq-cam-ket">
                 <summary>Một lần cam kết mở được những gì?</summary>
                 <div className="body">
-                  <p>Mọi thao tác nới lỏng trên điện thoại dùng chung một cổng: bỏ app ra khỏi danh sách bị chặn, tắt bộ lọc 18+ và tắt hẳn bảo vệ. Bạn chỉ phải làm một lần, rồi được quyền chỉnh những thứ đó trong 10 phút; hết 10 phút thì cổng tự đóng lại. Cổng cam kết không thay cho buổi tập.</p>
+                  <p>Mọi thao tác nới lỏng trên điện thoại dùng chung một cổng: bỏ app ra khỏi danh sách bị chặn, tắt bộ lọc 18+, nhập lại số ban đầu, đổi khung giờ tập, vào <strong>Trợ năng</strong> và tắt hẳn bảo vệ. Bạn chỉ phải làm một lần, rồi được quyền chỉnh những thứ đó trong 10 phút; hết 10 phút mà bạn còn đứng ở trang Trợ năng thì màn khoá hiện lại. Cổng cam kết không thay cho buổi tập.</p>
                   <p>Siết luật thì làm ngay, không qua cổng: thêm app vào danh sách chặn hoặc bật bộ lọc 18+.</p>
                   <p>Cổng tính cả hai đồng hồ — giờ hệ thống và thời gian máy đã bật — nên đổi giờ máy không kéo dài được thời gian mở, và khởi động lại máy thì cổng đóng sớm.</p>
                 </div>
@@ -446,7 +446,7 @@ export default function Page() {
               <details id="faq-mat-ket-noi">
                 <summary>Điện thoại có cần máy tính bật suốt không?</summary>
                 <div className="body">
-                  <p>Không. Danh sách chặn, quỹ và màn khoá chạy hết trên máy bạn. Ghép nối chỉ để hai bên nhìn chung lịch học và lịch tập, và để bấm bắt đầu hoặc dừng phiên từ điện thoại.</p>
+                  <p>Không. Danh sách chặn, hạn mức và màn khoá chạy hết trên máy bạn. Ghép nối chỉ để hai bên nhìn chung lịch học và lịch tập, và để bấm bắt đầu hoặc dừng phiên từ điện thoại.</p>
                   <p>Mất Wi-Fi thì điện thoại vẫn chặn như cũ.</p>
                 </div>
               </details>
@@ -454,21 +454,21 @@ export default function Page() {
                 <summary>Màn khoá có giữ bạn ở lại không?</summary>
                 <div className="body">
                   <p>Không. Lớp phủ không nhận thao tác bàn phím và luôn có nút <strong>Dùng app khác</strong> đưa bạn về màn hình chính; mở lại Kỷ luật từ đó thì màn khoá tự tắt.</p>
-                  <p>Lúc đã hết 2 giờ hoặc đang trong phiên focus, màn khoá chỉ hiện tiêu đề, lý do và thời gian còn lại — không có nút mở tiếp app. Lúc chưa tập hôm nay, màn khoá có nút <strong>Đi tập</strong> để mở màn Buổi tập.</p>
+                  <p>Lúc đã hết hạn mức hoặc đang trong phiên focus, màn khoá chỉ hiện tiêu đề, lý do và thời gian còn lại — không có nút mở tiếp app. Lúc chưa tập trong khung giờ hôm nay, màn khoá có nút <strong>Đi tập</strong> để mở màn Buổi tập. Khi bảo vệ đang bật, Kỷ luật cũng chặn vào <strong>Trợ năng</strong> trong Cài đặt; gọi và nhắn tin vẫn mở.</p>
                 </div>
               </details>
               <details id="faq-tat-android">
                 <summary>Tắt bảo vệ trên điện thoại mất bao lâu?</summary>
                 <div className="body">
-                  <p>Trong app là cổng cam kết chung: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Cổng này cũng chính là cổng dùng cho bỏ app khỏi danh sách chặn, nên nếu bạn vừa mở cổng thì tắt bảo vệ không phải chờ lại từ đầu. Không có thời gian chờ 24 giờ như trên máy tính.</p>
-                  <p>Thu hồi quyền Trợ năng trong Cài đặt thì dừng ngay lập tức.</p>
+                  <p>Trong app là cổng cam kết chung: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Cổng này cũng chính là cổng dùng cho bỏ app khỏi danh sách chặn, đổi khung giờ tập, vào Trợ năng và nhập lại số ban đầu, nên nếu bạn vừa mở cổng thì các việc đó không phải chờ lại từ đầu. Không có thời gian chờ 24 giờ như trên máy tính.</p>
+                  <p>Thu hồi quyền Trợ năng trong Cài đặt thì dừng ngay lập tức; khi bảo vệ đang bật, vào Trợ năng hay tắt bảo vệ trong app phải qua cổng 60 giây này, còn để máy tự mở đã tắt thì không còn app nào chặn.</p>
                 </div>
               </details>
               <details id="faq-web">
                 <summary>Chặn trang web hoạt động tới đâu?</summary>
                 <div className="body">
                   <p>Trên Windows, máy tính chặn theo tên miền trong giờ tập trung, tính cả các trang con.</p>
-                  <p>Trên Android chỉ có bộ lọc 18+ chạy suốt ngày đêm. Muốn chặn một trang tuỳ ý thì vẫn phải dùng máy tính.</p>
+                  <p>Trên Android chỉ có bộ lọc 18+ chạy suốt ngày đêm. Muốn chặn một trang tuỳ ý thì vẫn phải dùng máy tính. Trong khung giờ tập, app bị khoá tới khi bạn tập xong một buổi, kể cả khi mạng xã hội không nằm trong bộ lọc 18+.</p>
                 </div>
               </details>
               <details id="faq-18">
@@ -531,7 +531,7 @@ export default function Page() {
               <details id="faq-tat">
                 <summary>Tôi có tắt hẳn được không?</summary>
                 <div className="body">
-                  <p>Được. Ở máy tính, mở màn Nâng cao rồi gõ lại đoạn cam kết. Ở điện thoại, tắt quyền Trợ năng là dừng ngay.</p>
+                  <p>Được. Ở máy tính, mở màn Nâng cao rồi gõ lại đoạn cam kết. Ở điện thoại, tắt quyền Trợ năng trong Cài đặt là dừng ngay; tắt trong app phải qua cổng cam kết 60 giây.</p>
                   <p>Không có chế độ nào khoá máy bạn vĩnh viễn.</p>
                 </div>
               </details>

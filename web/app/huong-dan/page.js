@@ -89,13 +89,13 @@ export default function Page() {
 
             <div className="block">
               <h3>1. Cài file APK</h3>
-              <p>Tải <code>{APK_FILENAME}</code> từ <a href={APK_URL} target="_blank" rel="noopener">release GitHub v3.27</a> rồi mở file trên điện thoại. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
-              <p><a className="btn primary" href={APK_URL} target="_blank" rel="noopener">Tải app-release.apk (3.27)</a></p>
+              <p>Tải <code>{APK_FILENAME}</code> từ <a href={APK_URL} target="_blank" rel="noopener">release GitHub v3.28</a> rồi mở file trên điện thoại. Máy sẽ hỏi quyền cài từ nguồn không xác định, cho phép một lần là đủ.</p>
+              <p><a className="btn primary" href={APK_URL} target="_blank" rel="noopener">Tải app-release.apk (3.28)</a></p>
               <p className="note warn">
                 <Icon name="alert" />
                 <span>APK là file Android, không chạy trên web. Trang này chỉ dán link để tải; mở link bằng trình duyệt không cài được app. Cần một điện thoại Android 8.0 trở lên.</span>
               </p>
-              <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>.</p>
+              <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>. Bước đặt quỹ chỉ hỏi thời gian mạng xã hội bạn đang dùng mỗi ngày: hôm đó dùng đúng số đã nhập, mỗi ngày sau giảm 30 phút cho tới khi còn 2 giờ/ngày, rồi dừng. Ngày không mở app vẫn giảm. Người đã cài bản cũ có mục <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập số hiện tại.</p>
               <p>Android 8.0 trở lên. Không lên CH Play.</p>
               <p>File phát hành trên GitHub nên Google không nhận ra người gửi và hiện cảnh báo <strong>Ứng dụng chưa được xác minh</strong>; trên vài máy phải bấm <strong>Chi tiết khác</strong> rồi mới thấy <strong>Vẫn cài</strong>. Trước khi bấm, so dãy SHA-256 ở trang <a href="/tai-nguyen">Tải về</a> với file vừa tải để chắc nó không bị sửa giữa đường.</p>
               <p>Bản 3.6 trở lên cài đè nhau bình thường. Máy đang cài bản 3.5 thì gỡ bản đó trước, vì hai bản ký bằng hai key khác nhau.</p>
@@ -130,18 +130,18 @@ export default function Page() {
             </div>
 
             <div className="block">
-              <h3>5. Quỹ 2 giờ cố định và một buổi tập mỗi ngày</h3>
-              <p>Mỗi ngày bạn có đúng 120 phút cho tất cả app mạng xã hội đã chọn. Mở một app là thời gian bắt đầu trừ ngay; hết 2 giờ thì app bị khoá tới 0:00 hôm sau. Quỹ làm mới lúc 0:00 và không cộng thêm phút, kể cả khi tập thêm.</p>
-              <p>Trước khi vào mạng xã hội, bạn cần hoàn thành một buổi tập hợp lệ trong ngày. Có ba cách: tập với camera đủ 10 điểm trong một lần bật, giữ app tập trên màn hình đủ 10 phút liên tục, hoặc chạy hết một phiên tập trung (ít nhất 25 phút). Rời màn giữa chừng là đếm lại từ đầu. Xong một buổi là mở khoá tới hết ngày, và hôm sau phải tập lại.</p>
+              <h3>5. Hạn mức mạng xã hội giảm dần và một buổi tập trong khung giờ</h3>
+              <p>Hạn mức bắt đầu từ thời gian bạn nhập lúc thiết lập (dưới 2 giờ tính là 2 giờ) cho tất cả app mạng xã hội đã chọn. Mở một app là thời gian bắt đầu trừ ngay; 0:00 thì làm mới và bớt 30 phút cho tới khi còn 2 giờ/ngày, rồi dừng. Hết hạn mức thì app bị khoá tới 0:00 hôm sau. Không cộng thêm phút, kể cả khi tập thêm. Người chưa nhập số dùng cố định 2 giờ/ngày.</p>
+              <p>Mỗi thứ có một khung giờ tập riêng, mặc định 17:00–20:00, sửa trong <strong>Cài đặt</strong> → <strong>Khung giờ tập</strong> (bật/tắt từng thứ, đổi khung giờ phải qua cổng cam kết 60 giây hoặc khi bảo vệ đang tắt). Trong khung giờ, trước khi vào mạng xã hội bạn cần hoàn thành một buổi tập hợp lệ: camera đủ 10 điểm trong một lần bật, giữ app tập trên màn hình đủ 10 phút liên tục, hoặc chạy hết một phiên tập trung (ít nhất 25 phút). Chỉ tính buổi hoàn thành trong khung giờ; buổi tập ngoài khung giờ vẫn cộng điểm nhưng không mở khoá. Rời màn giữa chừng là đếm lại từ đầu. Xong buổi trong khung giờ là mở khoá tới hết ngày, và hôm sau phải tập lại trong khung giờ mới. Ngoài khung giờ không bắt tập, mạng xã hội vẫn trừ hạn mức mỗi ngày; hôm nay không đặt khung giờ thì cả ngày không bắt tập.</p>
               <p>Điểm học vẫn cộng từ phiên tập trung, buổi tập và bài tập camera: phiên 25/45/60 phút được 25/50/70 điểm; buổi tập 10/20/30/45/60 phút liên tục được 20/40/50/70/100 điểm; camera 3 chống đẩy = 1 điểm, 5 squat = 1 điểm, 10 giây plank = 1 điểm. Điểm chỉ dùng cho chuỗi ngày và thống kê, không còn đổi ra phút mạng xã hội.</p>
-              <p>Khi chưa tập hoặc đã hết 2 giờ, màn khoá có nút <strong>Đi tập</strong> mở thẳng màn Buổi tập và nút <strong>Dùng app khác</strong> về màn hình chính.</p>
-              <p>Muốn <em>nới lỏng</em> luật — bỏ bớt app bị chặn hoặc tắt hẳn bảo vệ — bạn phải qua cổng cam kết 60 giây: đọc cảnh báo, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ đủ 60 giây. Một lần mở áp dụng cho mọi luật trong 10 phút rồi tự khoá lại. Cổng cam kết không thay cho buổi tập; siết luật thì làm ngay, không cần mở cổng.</p>
+              <p>Khi chưa tập trong khung giờ hoặc đã hết hạn mức, màn khoá có nút <strong>Đi tập</strong> mở thẳng màn Buổi tập và nút <strong>Dùng app khác</strong> về màn hình chính.</p>
+              <p>Muốn <em>nới lỏng</em> luật — bỏ bớt app bị chặn, tắt hẳn bảo vệ, nhập lại số ban đầu, đổi khung giờ tập, hoặc vào <strong>Trợ năng</strong> — bạn phải qua cổng cam kết 60 giây: đọc cảnh báo, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ đủ 60 giây. Một lần mở áp dụng cho mọi luật trong 10 phút rồi tự khoá lại; hết 10 phút mà bạn còn đứng ở trang Trợ năng thì màn khoá hiện lại. Cổng cam kết không thay cho buổi tập; siết luật thì làm ngay, không cần mở cổng.</p>
               <p>Đang chạy phiên tập trung thì app mạng xã hội bị khoá và không trừ quỹ, kể cả khi quỹ còn dư.</p>
             </div>
 
             <div className="block">
               <h3>6. Màn khoá nói cho bạn biết vì sao bị chặn</h3>
-              <p>Lớp phủ hiện ngay trên mặt app với tiêu đề và lý do, trong ba trường hợp: đang chạy phiên tập trung, chưa tập hôm nay, hoặc đã dùng hết 2 giờ. Khi chưa tập, nút chính là <strong>Đi tập</strong>; khi hết giờ, màn khoá ghi còn bao lâu tới 0:00. Còn buổi tập và còn giờ thì app mở bình thường, chỉ có đồng hồ nhỏ đếm số phút còn lại.</p>
+              <p>Lớp phủ hiện ngay trên mặt app với tiêu đề và lý do, trong ba trường hợp: đang chạy phiên tập trung, chưa tập trong khung giờ hôm nay, hoặc đã hết hạn mức. Khi chưa tập, nút chính là <strong>Đi tập</strong>; khi hết hạn mức, màn khoá ghi hạn mức hôm nay và còn bao lâu tới 0:00. Còn buổi tập và còn giờ thì app mở bình thường, chỉ có đồng hồ nhỏ đếm số phút còn lại. Khi bảo vệ đang bật, Kỷ luật cũng chặn vào <strong>Trợ năng</strong> trong Cài đặt: bạn phải qua cổng 60 giây. Gọi và nhắn tin vẫn mở.</p>
               <p>Nút <strong>Dùng app khác</strong> luôn còn và đưa bạn về màn hình chính; mở lại Kỷ luật từ màn hình chính thì màn khoá tự tắt. Màn khoá không giữ bạn ở lại.</p>
               <figure className="shot phone-shot inline-phone">
                 <img src="/assets/img/android-man-khoa.png" alt="Lớp phủ màn khoá màu đậm với hai nút Quay lại Kỷ luật và Dùng app khác" width="1080" height="2400" loading="lazy" />
@@ -201,7 +201,7 @@ export default function Page() {
             <div className="block">
               <h3>13. Tắt bảo vệ trên điện thoại</h3>
               <p>Trong app, màn <strong>Cài đặt</strong> → <strong>An toàn</strong> có lối tắt bảo vệ. Tắt theo cách này là ba bước: đọc cảnh báo 60 giây, gõ lại đúng đoạn cam kết (dán văn bản không được tính), chờ nốt 60 giây. Đường hầm lọc 18+ cũng bị tháo trong một lần đó. Bật lại thì một chạm, không chờ gì.</p>
-              <p>Không có thời gian chờ 24 giờ trên điện thoại, và cũng không cần máy tính. Nhanh nhất là thu hồi quyền Trợ năng trong Cài đặt của máy: màn khoá biến mất lập tức.</p>
+              <p>Không có thời gian chờ 24 giờ trên điện thoại, và cũng không cần máy tính. Nhanh nhất là thu hồi quyền Trợ năng trong Cài đặt của máy: màn khoá biến mất lập tức. Khi bảo vệ đang bật, vào Trợ năng hay tắt bảo vệ đều phải qua cổng 60 giây này; chỉ thu hồi quyền bằng tay mà app không biết là mất Trợ năng.</p>
               <figure className="shot phone-shot inline-phone">
                 <img src="/assets/img/android-cai-dat.png" alt="Màn Cài đặt trên điện thoại: mục Kết nối, Quyền, Mục tiêu và An toàn với dòng Tắt bảo vệ chữ đỏ" width="1080" height="2544" loading="lazy" />
                 <figcaption>Màn Cài đặt: mục An toàn ở cuối trang là lối tắt tắt bảo vệ.</figcaption>
