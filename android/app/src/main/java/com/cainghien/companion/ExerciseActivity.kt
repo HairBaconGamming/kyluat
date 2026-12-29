@@ -671,10 +671,10 @@ class ExerciseActivity : ComponentActivity() {
         countNum.text = if (counter.kind == ExerciseKind.PLANK) "${counter.plankMillis / 1000}" else "${counter.reps}"
         countUnit.text = if (counter.kind == ExerciseKind.PLANK) "giây" else "cái"
         quota.resetIfNeeded()
-        val gate = if (quota.workoutDone()) {
-            "đã mở khoá hôm nay"
-        } else {
-            "${minOf(counter.points, CAMERA_WORKOUT_POINTS)}/$CAMERA_WORKOUT_POINTS điểm để mở khoá"
+        val gate = when {
+            quota.workoutDone() -> "đã mở khoá hôm nay"
+            !quota.workoutRequired() -> "ngoài khung giờ nên chưa tính mở khoá"
+            else -> "${minOf(counter.points, CAMERA_WORKOUT_POINTS)}/$CAMERA_WORKOUT_POINTS điểm để mở khoá"
         }
         points.text = "$gate · hôm nay ${quota.pointsToday()} điểm"
         slimCount.text = "${countNum.text} ${countUnit.text}"

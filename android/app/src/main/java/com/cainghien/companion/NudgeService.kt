@@ -69,9 +69,6 @@ class NudgeService : Service() {
                 shut()
                 return START_NOT_STICKY
             }
-            if (intent?.action == ACTION_SETTINGS) {
-                Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
             if (!needed()) {
                 shut()
                 return START_NOT_STICKY
@@ -149,9 +146,12 @@ class NudgeService : Service() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val settings = PendingIntent.getService(
+        // Nút "Bật Trợ năng" mở Kỷ luật trước; Kỷ luật mới hỏi cổng 60 giây rồi mới mở trang Trợ năng.
+        val settings = PendingIntent.getActivity(
             this, 2,
-            Intent(this, NudgeService::class.java).setAction(ACTION_SETTINGS),
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_ACCESS, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stop = PendingIntent.getService(
@@ -201,7 +201,6 @@ class NudgeService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.cainghien.companion.NUDGE_STOP"
-        const val ACTION_SETTINGS = "com.cainghien.companion.NUDGE_SETTINGS"
         private const val CHANNEL = "nudge"
         private const val ID = 46
 

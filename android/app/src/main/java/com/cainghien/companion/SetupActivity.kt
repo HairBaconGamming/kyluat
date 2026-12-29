@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
@@ -34,6 +35,7 @@ class SetupActivity : Activity() {
     private var discoveredGroup: UiGroup? = null
     private val found = mutableListOf<PcService>()
     private var selectedPc: PcService? = null
+    private var pendingUnlockAction: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -211,11 +213,13 @@ class SetupActivity : Activity() {
 
         val accessRow = Ui.row(this, Ui.tile(this, R.drawable.ic_accessibility, if (accessibility) Tone.ACCENT else Tone.WARN))
         accessRow.title("Trợ năng")
-        accessRow.subtitle("Chỉ đọc tên ứng dụng đang mở, không đọc nội dung")
+        accessRow.subtitle("Đọc tên app đang mở · chặn vào Trợ năng khi bảo vệ bật")
         accessRow.status(if (accessibility) "Đã bật" else "Bật", if (accessibility) Ui.ACCENT else Ui.DANGER)
         accessRow.trailing(Ui.chevron(this))
         accessRow.makeClickable {
-            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            requireUnlock {
+                Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         group.addView(accessRow)
 
@@ -244,7 +248,7 @@ class SetupActivity : Activity() {
             note.addView(
                 Ui.note(
                     this,
-                    "Trợ năng chỉ đọc tên ứng dụng đang mở. Android luôn cho bạn tắt lại trong Cài đặt.",
+                    "Trợ năng đọc tên ứng dụng đang mở. Khi bảo vệ đang bật, vào Trợ năng phải qua cổng cam kết 60 giây.",
                     R.drawable.ic_info,
                 )
             )
@@ -297,9 +301,9 @@ class SetupActivity : Activity() {
             when {
                 !prefs.protectionEnabled -> "Bảo vệ đang tắt. Bật lại trong Cài đặt khi bạn sẵn sàng."
                 pair == null ->
-                    "Quỹ cố định 2 giờ và cổng tập chạy ngay trên điện thoại, không cần máy tính."
+                    "Hạn mức mạng xã hội và cổng tập chạy ngay trên điện thoại, không cần máy tính."
                 else ->
-                    "Quỹ cố định 2 giờ và cổng tập đã hoạt động trên điện thoại này."
+                    "Hạn mức mạng xã hội và cổng tập đã hoạt động trên điện thoại này."
             },
             12.5f,
             Ui.TEXT_3
@@ -460,6 +464,20 @@ class SetupActivity : Activity() {
         if (step >= 2) render()
     }
 
+    /** Chạy [then] ngay nếu cổng đang mở; nếu không thì mở cổng 60 giây rồi chạy khi qua cổng. */
+    private fun requireUnlock(then: () -> Unit) {
+        if (prefs.rulesUnlocked(System.currentTimeMillis(), SystemClock.elapsedRealtime())) {
+            then()
+            return
+        }
+        pendingUnlockAction = then
+        startActivityForResult(
+            Intent(this, UnlockActivity::class.java)
+                .putExtra(UnlockActivity.EXTRA_PURPOSE, UnlockActivity.PURPOSE_UNLOCK),
+            UNLOCK_REQUEST,
+        )
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -476,6 +494,11 @@ class SetupActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == UNLOCK_REQUEST) {
+            if (resultCode == RESULT_OK) pendingUnlockAction?.invoke()
+            pendingUnlockAction = null
+            return
+        }
         if (requestCode != ScanActivity.REQUEST || resultCode != RESULT_OK) return
         val contents = data?.getStringExtra(ScanActivity.EXTRA_CONTENTS)
         if (contents.isNullOrEmpty()) return
@@ -489,5 +512,9 @@ class SetupActivity : Activity() {
     override fun onDestroy() {
         executor.shutdownNow()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val UNLOCK_REQUEST = 85
     }
 }

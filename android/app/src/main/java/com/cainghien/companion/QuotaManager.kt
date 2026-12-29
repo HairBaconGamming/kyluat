@@ -10,11 +10,36 @@ import kotlin.math.max
 class QuotaManager(private val prefs: Prefs) {
     private val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
-    /** Quỹ mạng xã hội cố định 120 phút mỗi ngày, không chỉnh được. */
-    val limitMinutes: Int
-        @Synchronized get() = DAILY_QUOTA_MINUTES
+    /**
+     * Hạn mức mạng xã hội của ngày [date]: lộ trình giảm dần từ số người dùng nhập lúc thiết lập,
+     * mỗi ngày bớt 30 phút, dừng ở 2 giờ/ngày. Chưa nhập lộ trình thì cố định 2 giờ/ngày.
+     */
+    @Synchronized
+    fun limitMinutesForDate(date: String): Int {
+        val start = prefs.quotaStartMinutes
+        val startDate = prefs.quotaStartDate
+        if (start <= 0 || startDate.isEmpty()) return DAILY_QUOTA_MINUTES
+        return taperedQuotaMinutes(start, daysBetweenDates(startDate, date))
+    }
 
-    val limitSeconds: Int get() = DAILY_QUOTA_SECONDS
+    /** Hạn mức mạng xã hội hôm nay, tính theo lộ trình. */
+    @Synchronized
+    fun limitMinutes(now: Long = System.currentTimeMillis()): Int =
+        limitMinutesForDate(formatter.format(Date(now)))
+
+    @Synchronized
+    fun limitSeconds(now: Long = System.currentTimeMillis()): Int = limitMinutes(now) * 60
+
+    /** Hạn mức của ngày mai; dùng để báo cho người dùng biết ngày mai có giảm tiếp không. */
+    fun nextDayLimitMinutes(now: Long = System.currentTimeMillis()): Int {
+        val today = formatter.format(Date(now))
+        val tomorrow = try {
+            java.time.LocalDate.parse(today).plusDays(1).toString()
+        } catch (error: Exception) {
+            today
+        }
+        return limitMinutesForDate(tomorrow)
+    }
 
     @Synchronized
     fun pointsToday(): Int = prefs.studyPointsToday
@@ -26,14 +51,33 @@ class QuotaManager(private val prefs: Prefs) {
         prefs.studyPointsToday = prefs.studyPointsToday + points
     }
 
-    /** Ghi nhận buổi tập hợp lệ của ngày hôm nay. Trả về true nếu đây là lần đầu trong ngày. */
+    /**
+     * Ghi nhận buổi tập hợp lệ của ngày hôm nay. Chỉ tính khi hoàn thành trong khung giờ tập
+     * của hôm nay; ngoài khung giờ thì buổi tập vẫn cộng điểm nhưng không mở khoá.
+     * Trả về true nếu đây là lần đầu trong ngày.
+     */
     @Synchronized
     fun markWorkoutDone(now: Long = System.currentTimeMillis()): Boolean {
         resetIfNeeded(now)
+        if (!workoutRequired(now)) return false
         val today = formatter.format(Date(now))
         if (workoutDoneOn(prefs.workoutDoneDate, today)) return false
         prefs.workoutDoneDate = today
         return true
+    }
+
+    /** Khung giờ bắt tập của hôm nay, theo lịch từng thứ người dùng đặt. */
+    fun windowToday(now: Long = System.currentTimeMillis()): WorkoutWindow {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = now
+        return workoutWindowFor(prefs.workoutWindows(), calendar)
+    }
+
+    /** Đang trong khung giờ bắt tập hôm nay hay không. */
+    fun workoutRequired(now: Long = System.currentTimeMillis()): Boolean {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = now
+        return inWorkoutWindow(workoutWindowFor(prefs.workoutWindows(), calendar), minuteOfDay(calendar))
     }
 
     @Synchronized
@@ -43,11 +87,11 @@ class QuotaManager(private val prefs: Prefs) {
         return workoutDoneOn(prefs.workoutDoneDate, today)
     }
 
-    /** Quỹ thực tế luôn cố định 120 phút, không cộng thêm phút thưởng. */
+    /** Tổng hạn mức hôm nay theo lộ trình; không cộng thêm phút thưởng. */
     @Synchronized
     fun totalLimitSeconds(now: Long = System.currentTimeMillis()): Int {
         resetIfNeeded(now)
-        return limitSeconds
+        return limitSeconds(now)
     }
 
     @Synchronized
@@ -59,7 +103,7 @@ class QuotaManager(private val prefs: Prefs) {
             if (closing.isNotEmpty()) {
                 Streak.closeDay(
                     prefs, closing, today, prefs.studyPointsToday, prefs.quotaUsedSeconds,
-                    limitMinutes, now,
+                    limitMinutesForDate(closing), now,
                 )
             }
             prefs.quotaDate = today
@@ -73,12 +117,12 @@ class QuotaManager(private val prefs: Prefs) {
     @Synchronized
     fun usedSeconds(now: Long = System.currentTimeMillis()): Int {
         resetIfNeeded(now)
-        return prefs.quotaUsedSeconds.coerceIn(0, limitSeconds)
+        return prefs.quotaUsedSeconds.coerceIn(0, limitSeconds(now))
     }
 
     @Synchronized
     fun remainingSeconds(now: Long = System.currentTimeMillis()): Int =
-        max(0, limitSeconds - usedSeconds(now))
+        max(0, limitSeconds(now) - usedSeconds(now))
 
     @Synchronized
     fun isExhausted(now: Long = System.currentTimeMillis()): Boolean = remainingSeconds(now) <= 0
@@ -87,21 +131,21 @@ class QuotaManager(private val prefs: Prefs) {
     @Synchronized
     fun gateState(focusActive: Boolean, now: Long = System.currentTimeMillis()): SocialGate {
         resetIfNeeded(now)
-        return socialGate(focusActive, workoutDone(now), remainingSeconds(now))
+        return socialGate(focusActive, workoutDone(now), remainingSeconds(now), workoutRequired(now))
     }
 
     /**
-     * Trừ thời gian đang dùng mạng xã hội. Chưa tập xong thì không trừ và không cho dùng.
-     * Trả về true khi quỹ đã cạn.
+     * Trừ thời gian đang dùng mạng xã hội. Chỉ gọi khi cổng đang mở (đã tập nếu đang trong
+     * khung giờ); ngoài khung giờ tập, quỹ vẫn trừ bình thường. Trả về true khi quỹ đã cạn.
      */
     @Synchronized
     fun consume(seconds: Int, now: Long = System.currentTimeMillis()): Boolean {
         resetIfNeeded(now)
         if (seconds <= 0) return isExhausted(now)
-        if (!workoutDone(now)) return false
-        val used = (prefs.quotaUsedSeconds + seconds).coerceAtMost(limitSeconds)
+        val limit = limitSeconds(now)
+        val used = (prefs.quotaUsedSeconds + seconds).coerceAtMost(limit)
         prefs.quotaUsedSeconds = used
-        return used >= limitSeconds
+        return used >= limit
     }
 
     fun secondsUntilReset(now: Long = System.currentTimeMillis()): Int {
@@ -128,6 +172,9 @@ object Runtime {
     @Volatile var focusText = ""
     @Volatile var lastSyncElapsed = 0L
     @Volatile var currentPackage = ""
+
+    /** Lớp cửa sổ đang ở trước, dùng để nhận ra trang Trợ năng của Cài đặt. */
+    @Volatile var currentWindowClass = ""
     @Volatile var screenOn = true
     @Volatile var keyguardLocked = false
     @Volatile var gymStartElapsed = 0L

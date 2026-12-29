@@ -72,6 +72,35 @@ class Prefs(context: Context) {
         get() = store.getString("workout_done_date", "") ?: ""
         set(value) = store.edit().putString("workout_done_date", value).apply()
 
+    /** Số phút mạng xã hội mỗi ngày người dùng nhập lúc thiết lập; 0 = chưa nhập (dùng 2 giờ). */
+    var quotaStartMinutes: Int
+        get() = store.getInt("quota_start_minutes", 0)
+        set(value) = store.edit().putInt("quota_start_minutes", value.coerceAtLeast(0)).apply()
+
+    /** Ngày bắt đầu lộ trình giảm hạn mức, dạng yyyy-MM-dd; rỗng = chưa nhập. */
+    var quotaStartDate: String
+        get() = store.getString("quota_start_date", "") ?: ""
+        set(value) = store.edit().putString("quota_start_date", value).apply()
+
+    fun quotaPlanSet(): Boolean = quotaStartMinutes > 0 && quotaStartDate.isNotEmpty()
+
+    /** Đặt lộ trình: số phút bắt đầu từ hôm nay (tối thiểu 2 giờ), sau đó mỗi ngày giảm 30 phút. */
+    fun setQuotaPlan(startMinutes: Int, nowMs: Long = System.currentTimeMillis()) {
+        quotaStartMinutes = startMinutes.coerceAtLeast(DAILY_QUOTA_MINUTES)
+        quotaStartDate = Streak.today(nowMs)
+    }
+
+    /** Lịch 7 ngày, mỗi ngày một khung giờ bắt tập; để trống thì mặc định 17:00–20:00. */
+    var workoutWindowsRaw: String
+        get() = store.getString("workout_windows", "") ?: ""
+        set(value) = store.edit().putString("workout_windows", value).apply()
+
+    fun workoutWindows(): List<WorkoutWindow> = parseWorkoutWindows(workoutWindowsRaw)
+
+    fun saveWorkoutWindows(windows: List<WorkoutWindow>) {
+        workoutWindowsRaw = serializeWorkoutWindows(windows)
+    }
+
     /**
      * Cổng 60 giây: một lần cam kết mở quyền chỉnh mọi luật nới trong [UNLOCK_MINUTES] phút.
      * Giữ cả mốc giờ máy và mốc từ lúc mở máy để đổi giờ hệ thống không kéo dài cổng.
@@ -247,9 +276,12 @@ class Prefs(context: Context) {
         socialPackages = blocked
     }
 
-    /** Cổng 60 giây còn mở hay không. Bảo vệ tắt thì luật nào cũng chỉnh được, coi như mở. */
+    /**
+     * Cổng 60 giây còn mở hay không. Bảo vệ tắt hoặc đang thiết lập lần đầu thì coi như mở;
+     * còn lại phải qua cổng và chỉ mở trong [UNLOCK_MINUTES] phút.
+     */
     fun rulesUnlocked(nowWallMs: Long, nowElapsedMs: Long): Boolean =
-        !protectionEnabled ||
+        !protectionEnabled || !onboardingDone ||
             unlockWindowOpen(unlockWallMs, unlockElapsedMs, nowWallMs, nowElapsedMs)
 
     fun grantUnlock(nowWallMs: Long, nowElapsedMs: Long) {

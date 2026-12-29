@@ -86,7 +86,7 @@ class UnlockActivity : Activity() {
                 buddy -> "Ngừng chia sẻ là bỏ đi người đang giúp bạn giữ ranh giới. Người ấy sẽ nhận tin cuối, " +
                     "và kênh riêng của hai người bị xoá khỏi máy."
                 else -> "Qua cổng một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: " +
-                    "bỏ chặn app, tắt bộ lọc 18+. Hết giờ Kỷ luật tự khoá lại."
+                    "bỏ chặn app, tắt bộ lọc 18+, nhập lại thời gian mạng xã hội, đổi khung giờ tập, vào Trợ năng. Hết giờ Kỷ luật tự khoá lại."
             },
         ))
 
@@ -176,7 +176,7 @@ class UnlockActivity : Activity() {
 
         container.addView(Ui.note(
             this,
-            "Khẩn cấp? Cuộc gọi, Tin nhắn và Cài đặt không bao giờ bị chặn. Tắt quyền Trợ năng là dừng ngay.",
+            "Khẩn cấp? Cuộc gọi và Tin nhắn vẫn dùng bình thường. Vào Trợ năng hay tắt bảo vệ đều phải qua cổng cam kết này.",
             R.drawable.ic_info,
         ).apply { setPadding(Ui.dp(this@UnlockActivity, 2), Ui.dp(this@UnlockActivity, 10), 0, 0) })
     }

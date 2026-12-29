@@ -16,6 +16,7 @@ import java.util.concurrent.Executors
 
 class GymActivity : Activity() {
     private lateinit var prefs: Prefs
+    private lateinit var quota: QuotaManager
     private lateinit var secure: SecureStore
     private lateinit var statusPill: UiPill
     private lateinit var heroRing: RingStack
@@ -38,6 +39,7 @@ class GymActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        quota = QuotaManager(prefs)
         secure = SecureStore(this)
         Ui.chrome(this)
         setContentView(Ui.scroll(buildPage()))
@@ -47,7 +49,7 @@ class GymActivity : Activity() {
 
     private fun buildPage(): LinearLayout {
         val page = Ui.screen(this)
-        page.addView(Ui.backHeader(this, "Buổi tập", "Đủ 10 phút mở khoá mạng xã hội · 60 phút = 100 điểm") { finish() })
+        page.addView(Ui.backHeader(this, "Buổi tập", "Đủ 10 phút trong khung giờ mở khoá mạng xã hội · 60 phút = 100 điểm") { finish() })
 
         val hero = Ui.hero(this)
         statusPill = Ui.pill(this, "Chưa bắt đầu", Tone.NEUTRAL)
@@ -125,7 +127,8 @@ class GymActivity : Activity() {
         page.addView(Ui.note(
             this,
             "Rời app tập hoặc tắt màn hình sẽ đếm lại từ đầu. " +
-                "Đủ 10 phút liên tục mở khoá mạng xã hội hôm nay; mỗi bậc thời gian chỉ được cộng một lần trong buổi tập.",
+                "Đủ 10 phút liên tục trong khung giờ tập mở khoá mạng xã hội hôm nay; ngoài khung giờ buổi tập chỉ cộng điểm học. " +
+                "Mỗi bậc thời gian chỉ được cộng một lần trong buổi tập.",
             R.drawable.ic_clock,
         ))
         return page
@@ -179,27 +182,37 @@ class GymActivity : Activity() {
             }
         }
 
+        val required = quota.workoutRequired()
+        val unlocked = quota.workoutDone()
         when {
             running -> {
                 statusPill.set(
                     when {
-                        gymWorkoutValid(seconds) -> "Đã mở khoá"
+                        gymWorkoutValid(seconds) && unlocked -> "Đã mở khoá"
                         points > 0 -> "$points điểm"
                         else -> "Đang đếm"
                     },
                     Tone.ACCENT,
                 )
                 ringCaption.text = when {
-                    !gymWorkoutValid(seconds) ->
+                    !gymWorkoutValid(seconds) -> if (required) {
                         "Giữ app tập trên màn hình · còn ${Ui.clockText(GYM_WORKOUT_SECONDS - seconds)} để mở khoá mạng xã hội."
+                    } else {
+                        "Ngoài khung giờ tập nên buổi này chỉ cộng điểm học."
+                    }
+                    !unlocked -> "Đủ 10 phút nhưng ngoài khung giờ tập nên chỉ cộng điểm học."
                     next == 0 -> "Đã mở khoá hôm nay · buổi tập dài nhất được tính (100 điểm)."
                     else -> "Đã mở khoá hôm nay · ${Ui.clockText(next)} nữa lên ${gymPointsFor(seconds + next)} điểm."
                 }
                 ringCaption.setTextColor(Ui.TEXT_2)
             }
             Runtime.lastGymAwarded -> {
-                statusPill.set("Đã mở khoá", Tone.ACCENT)
-                ringCaption.text = "Buổi tập gần nhất ${Ui.clockText(seconds)} · ${points} điểm."
+                statusPill.set(if (unlocked) "Đã mở khoá" else "Đã tính buổi", Tone.ACCENT)
+                ringCaption.text = if (unlocked) {
+                    "Buổi tập gần nhất ${Ui.clockText(seconds)} · ${points} điểm."
+                } else {
+                    "Buổi tập gần nhất ${Ui.clockText(seconds)} · ${points} điểm · ngoài khung giờ."
+                }
                 ringCaption.setTextColor(Ui.ACCENT)
             }
             seconds > 0 -> {

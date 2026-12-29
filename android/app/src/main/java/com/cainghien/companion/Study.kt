@@ -1,5 +1,7 @@
 package com.cainghien.companion
 
+import java.util.Calendar
+
 /**
  * Điện thoại tự vẽ cửa sổ overlay của chính nó cũng phát ra TYPE_WINDOW_STATE_CHANGED.
  * Nếu coi đó là "đang mở app Kỷ luật", màn khoá sẽ tự gỡ sau một nhịp — đúng lỗi khoá rồi biến mất.
@@ -43,9 +45,72 @@ internal fun localSessionCompleted(endMs: Long, stopAfterMs: Long, nowMs: Long):
 internal fun remoteSessionCompleted(wasActive: Boolean, nowActive: Boolean, lastRemainingMinutes: Int): Boolean =
     wasActive && !nowActive && lastRemainingMinutes in 0..1
 
-/** Quỹ mạng xã hội cố định 120 phút mỗi ngày, dùng chung cho mọi app đã chọn. */
+/** Hạn mức mạng xã hội thấp nhất: 120 phút mỗi ngày, dùng chung cho mọi app đã chọn. */
 internal const val DAILY_QUOTA_MINUTES = 120
 internal const val DAILY_QUOTA_SECONDS = DAILY_QUOTA_MINUTES * 60
+
+/** Mỗi ngày lộ trình giảm bớt 30 phút so với hôm trước, dừng ở 2 giờ/ngày. */
+internal const val QUOTA_STEP_MINUTES = 30
+
+/**
+ * Hạn mức mạng xã hội của một ngày trong lộ trình: ngày 0 dùng đúng [startMinutes]
+ * (tối thiểu 2 giờ), mỗi ngày sau bớt 30 phút, và không xuống dưới 2 giờ/ngày.
+ */
+internal fun taperedQuotaMinutes(startMinutes: Int, dayOffset: Int): Int {
+    val start = startMinutes.coerceAtLeast(DAILY_QUOTA_MINUTES)
+    val days = dayOffset.coerceAtLeast(0)
+    return (start - days * QUOTA_STEP_MINUTES).coerceAtLeast(DAILY_QUOTA_MINUTES)
+}
+
+/** Số ngày dương lịch giữa hai mốc "yyyy-MM-dd"; mốc hỏng hoặc ngày tương lai tính là 0. */
+internal fun daysBetweenDates(startDate: String, today: String): Int = try {
+    val start = java.time.LocalDate.parse(startDate)
+    val todayDate = java.time.LocalDate.parse(today)
+    java.time.temporal.ChronoUnit.DAYS.between(start, todayDate).toInt().coerceAtLeast(0)
+} catch (error: Exception) {
+    0
+}
+
+/** Còn bao nhiêu ngày nữa thì hạn mức chạm sàn 2 giờ/ngày; 0 nghĩa là hôm nay đã ở sàn. */
+internal fun daysUntilQuotaFloor(startMinutes: Int, dayOffsetToday: Int): Int {
+    val start = startMinutes.coerceAtLeast(DAILY_QUOTA_MINUTES)
+    var day = dayOffsetToday.coerceAtLeast(0)
+    var count = 0
+    while (taperedQuotaMinutes(start, day) > DAILY_QUOTA_MINUTES && count < 10_000) {
+        day += 1
+        count += 1
+    }
+    return count
+}
+
+/** Các hạn mức kế tiếp kể từ hôm nay: phần tử 0 là hôm nay, 1 là mai… */
+internal fun quotaSchedule(startMinutes: Int, dayOffsetToday: Int, days: Int): List<Int> =
+    List(days.coerceAtLeast(0)) { index ->
+        taperedQuotaMinutes(startMinutes, dayOffsetToday.coerceAtLeast(0) + index)
+    }
+
+internal fun quotaMinutesLabel(minutes: Int): String {
+    val safe = minutes.coerceAtLeast(0)
+    val hours = safe / 60
+    val rest = safe % 60
+    return when {
+        hours <= 0 -> "$rest phút"
+        rest == 0 -> "$hours giờ"
+        else -> "$hours giờ $rest phút"
+    }
+}
+
+/** Nhãn ngắn cho pill trên màn hình: "2 giờ", "3g30", "45′". */
+internal fun quotaShortLabel(minutes: Int): String {
+    val safe = minutes.coerceAtLeast(0)
+    val hours = safe / 60
+    val rest = safe % 60
+    return when {
+        hours <= 0 -> "${rest}′"
+        rest == 0 -> "$hours giờ"
+        else -> "${hours}g${rest}"
+    }
+}
 
 /** Một buổi tập camera đạt 10 điểm trong một lần tập liên tục mới mở khoá mạng xã hội. */
 internal const val CAMERA_WORKOUT_POINTS = 10
@@ -56,12 +121,80 @@ internal const val GYM_WORKOUT_SECONDS = 600
 /** Phiên tập trung tính là buổi hợp lệ khi chạy hết ít nhất 25 phút. */
 internal const val FOCUS_WORKOUT_MIN_SECONDS = 25 * 60
 
-/** Thứ tự ưu tiên khi quyết định màn khoá: focus, rồi chưa tập, rồi mới hết 2 giờ. */
+/** Khung giờ bắt tập của một ngày, tính theo phút trong ngày: [startMinute, endMinute). */
+data class WorkoutWindow(val enabled: Boolean, val startMinute: Int, val endMinute: Int)
+
+internal const val WORKOUT_DAYS = 7
+internal const val DEFAULT_WINDOW_START_MINUTE = 17 * 60
+internal const val DEFAULT_WINDOW_END_MINUTE = 20 * 60
+internal val WORKOUT_DAY_NAMES = arrayOf("Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật")
+
+internal fun defaultWorkoutWindows(): List<WorkoutWindow> =
+    List(WORKOUT_DAYS) { WorkoutWindow(true, DEFAULT_WINDOW_START_MINUTE, DEFAULT_WINDOW_END_MINUTE) }
+
+/** Đọc lịch 7 ngày "bật,phút bắt đầu,phút kết thúc" cách nhau bằng ';'. Ngày lỗi dùng mặc định. */
+internal fun parseWorkoutWindows(raw: String): List<WorkoutWindow> {
+    val parts = raw.split(';')
+    val defaults = defaultWorkoutWindows()
+    return List(WORKOUT_DAYS) { index ->
+        val fields = parts.getOrNull(index)?.split(',')
+        val enabled = when (fields?.getOrNull(0)) {
+            "1" -> true
+            "0" -> false
+            else -> return@List defaults[index]
+        }
+        val start = fields.getOrNull(1)?.toIntOrNull() ?: return@List defaults[index]
+        val end = fields.getOrNull(2)?.toIntOrNull() ?: return@List defaults[index]
+        if (start !in 0 until 1440 || end !in 1..1440 || end <= start) return@List defaults[index]
+        WorkoutWindow(enabled, start, end)
+    }
+}
+
+internal fun serializeWorkoutWindows(windows: List<WorkoutWindow>): String {
+    val defaults = defaultWorkoutWindows()
+    return List(WORKOUT_DAYS) { index ->
+        val window = windows.getOrNull(index) ?: defaults[index]
+        "${if (window.enabled) 1 else 0},${window.startMinute},${window.endMinute}"
+    }.joinToString(";")
+}
+
+/** Thứ hai = 0 … Chủ nhật = 6 (Calendar.DAY_OF_WEEK có Chủ nhật = 1). */
+internal fun workoutDayIndex(calendar: Calendar): Int =
+    (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+
+internal fun minuteOfDay(calendar: Calendar): Int =
+    calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+
+internal fun inWorkoutWindow(window: WorkoutWindow, minuteOfDay: Int): Boolean =
+    window.enabled && minuteOfDay >= window.startMinute && minuteOfDay < window.endMinute
+
+internal fun workoutWindowFor(windows: List<WorkoutWindow>, calendar: Calendar): WorkoutWindow =
+    windows.getOrNull(workoutDayIndex(calendar)) ?: WorkoutWindow(false, 0, 1)
+
+internal fun minuteLabel(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)
+
+internal fun workoutWindowRange(window: WorkoutWindow): String =
+    if (window.enabled) "${minuteLabel(window.startMinute)}–${minuteLabel(window.endMinute)}" else "Không bắt tập"
+
+/** Mô tả ngắn khung giờ hôm nay cho thẻ quỹ và Cài đặt. */
+internal fun workoutWindowStatus(window: WorkoutWindow, minuteOfDay: Int): String = when {
+    !window.enabled -> "Hôm nay không bắt tập"
+    minuteOfDay < window.startMinute -> "Chưa tới khung giờ tập (${workoutWindowRange(window)})"
+    minuteOfDay >= window.endMinute -> "Đã qua khung giờ tập (${workoutWindowRange(window)})"
+    else -> "Trong khung giờ tập tới ${minuteLabel(window.endMinute)}"
+}
+
+/** Thứ tự ưu tiên khi quyết định màn khoá: focus, rồi chưa tập trong khung giờ, rồi mới hết 2 giờ. */
 enum class SocialGate { FOCUS, WORKOUT, EXHAUSTED, OPEN }
 
-internal fun socialGate(focusActive: Boolean, workoutDone: Boolean, remainingSeconds: Int): SocialGate = when {
+internal fun socialGate(
+    focusActive: Boolean,
+    workoutDone: Boolean,
+    remainingSeconds: Int,
+    workoutRequired: Boolean,
+): SocialGate = when {
     focusActive -> SocialGate.FOCUS
-    !workoutDone -> SocialGate.WORKOUT
+    workoutRequired && !workoutDone -> SocialGate.WORKOUT
     remainingSeconds <= 0 -> SocialGate.EXHAUSTED
     else -> SocialGate.OPEN
 }
@@ -127,3 +260,43 @@ internal fun settleLocalFocus(prefs: Prefs, quota: QuotaManager, nowMs: Long): I
         prefs.clearLocalFocus()
         points
     }
+
+/** Bảo vệ đang bật và đã qua thiết lập thì trang Trợ năng bị chặn, trừ lúc cổng 60 giây đang mở. */
+internal fun accessibilityPageBlocked(
+    protectionOn: Boolean,
+    onboardingDone: Boolean,
+    rulesUnlocked: Boolean,
+): Boolean = protectionOn && onboardingDone && !rulesUnlocked
+
+private val ACCESSIBILITY_TITLE_WORDS = listOf("trợ năng", "hỗ trợ tiếp cận", "accessibility")
+
+/** Các mục chỉ có trên trang Trợ năng, dùng để phân biệt với dòng "Trợ năng" trong Cài đặt chính. */
+private val ACCESSIBILITY_PAGE_WORDS = listOf(
+    "talkback", "chọn để nói", "select to speak", "cỡ chữ", "font size",
+    "điều khiển tương tác", "interactive controls", "màu sắc và chuyển động",
+    "color and motion", "colour and motion", "trợ năng đã tải", "downloaded apps",
+    "ứng dụng đã tải xuống", "nút nổi", "accessibility menu", "switch access",
+    "phím tắt trợ năng", "accessibility shortcut", "phóng to", "magnification",
+    "nhãn trợ năng", "accessibility labels", "thời gian tương tác", "timing controls",
+)
+
+/** Tên trang Trợ năng nằm ở phần đầu màn hình. Dòng "Trợ năng" giữa danh sách Cài đặt không tính. */
+internal fun isAccessibilityTitle(text: String, topPx: Int, screenHeightPx: Int): Boolean {
+    val normalized = text.trim().lowercase()
+    if (normalized.isEmpty() || screenHeightPx <= 0) return false
+    val named = ACCESSIBILITY_TITLE_WORDS.any {
+        normalized == it || normalized.startsWith("$it ") || normalized.startsWith("$it\n")
+    }
+    return named && topPx >= 0 && topPx < screenHeightPx * 0.3f
+}
+
+internal fun accessibilityPageMarker(text: String): Boolean {
+    val normalized = text.trim().lowercase()
+    if (normalized.isEmpty()) return false
+    return ACCESSIBILITY_PAGE_WORDS.any { normalized.contains(it) }
+}
+
+internal fun mentionsAccessibility(text: String): Boolean {
+    val normalized = text.trim().lowercase()
+    return ACCESSIBILITY_TITLE_WORDS.any { normalized.contains(it) }
+}

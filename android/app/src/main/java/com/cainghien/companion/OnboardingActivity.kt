@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.Editable
+import android.text.InputFilter
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.LruCache
@@ -38,6 +39,7 @@ class OnboardingActivity : Activity() {
     private var step = 0
     private var destroyed = false
     private var appQuery = ""
+    private var plannedQuotaMinutes = DAILY_QUOTA_MINUTES
     private var pendingUnlockAction: (() -> Unit)? = null
     private var appRowsBox: LinearLayout? = null
     private var appCountLabel: TextView? = null
@@ -51,6 +53,9 @@ class OnboardingActivity : Activity() {
         if (savedInstanceState != null) {
             step = savedInstanceState.getInt("step", 0)
             appQuery = savedInstanceState.getString("app_query", "") ?: ""
+            plannedQuotaMinutes = savedInstanceState.getInt("planned_quota", DAILY_QUOTA_MINUTES)
+        } else {
+            plannedQuotaMinutes = if (prefs.quotaStartMinutes > 0) prefs.quotaStartMinutes else DAILY_QUOTA_MINUTES
         }
         if (!prefs.onboardingDone && prefs.looksUntouched() && secure.load() == null) {
             // Người dùng mới chọn app từ đầu, đúng như preview; người đã dùng app thì giữ nguyên.
@@ -63,6 +68,7 @@ class OnboardingActivity : Activity() {
         super.onSaveInstanceState(outState)
         outState.putInt("step", step)
         outState.putString("app_query", appQuery)
+        outState.putInt("planned_quota", plannedQuotaMinutes)
     }
 
     override fun onResume() {
@@ -291,10 +297,12 @@ class OnboardingActivity : Activity() {
         rows.addView(permissionRow(
             R.drawable.ic_accessibility,
             "Trợ năng",
-            "Chỉ đọc tên app đang mở, không đọc nội dung",
+            "Đọc tên app đang mở · chặn vào Trợ năng khi bảo vệ bật",
             accessibilityGranted(),
         ) {
-            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            requireUnlock {
+                Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         })
         rows.addView(permissionRow(
             R.drawable.ic_bell,
@@ -312,7 +320,7 @@ class OnboardingActivity : Activity() {
             }
         })
         body.addView(rows)
-        addTop(body, note("Android luôn cho bạn thu hồi hai quyền này trong Cài đặt. Kỷ luật không đọc nội dung màn hình."), 14)
+        addTop(body, note("Android luôn cho bạn thu hồi hai quyền này trong Cài đặt. Khi bảo vệ đang bật, vào Trợ năng phải qua cổng 60 giây; Kỷ luật chỉ đọc chữ trên màn hình Cài đặt để chặn trang Trợ năng."), 14)
         if (!accessibilityGranted()) addTop(body, Ui.restrictedCard(this) { Apps.openAppInfo(this) }, 6)
     }
 
@@ -376,7 +384,7 @@ class OnboardingActivity : Activity() {
         addTop(
             body,
             note(
-                "Cuộc gọi, Tin nhắn và Cài đặt không bao giờ bị chặn. " +
+                "Cuộc gọi và Tin nhắn không bao giờ bị chặn; Cài đặt chỉ bị chặn trang Trợ năng khi bảo vệ đang bật. " +
                     "App ngoài nhóm mạng xã hội ghi Ứng dụng đã cài."
             ),
             5,
@@ -511,19 +519,88 @@ class OnboardingActivity : Activity() {
     private fun quotaStep(body: LinearLayout) {
         heading(
             body,
-            "2 giờ mạng xã hội\nvà một buổi tập mỗi ngày",
-            "Mỗi ngày bạn có 2 giờ cho tất cả app đã chọn. Muốn mở app, hãy tập xong một buổi trước. Quỹ làm mới lúc 0:00.",
+            "Hạn mức mạng xã hội\ngiảm dần về 2 giờ",
+            "Nhập thời gian mạng xã hội bạn đang dùng mỗi ngày. Hạn mức bắt đầu từ số đó, mỗi ngày giảm 30 phút cho tới khi còn 2 giờ/ngày. Trong khung giờ tập (mặc định 17:00–20:00, đổi theo từng thứ ở Cài đặt), phải tập xong một buổi mới vào được mạng xã hội. Hạn mức làm mới lúc 0:00.",
         )
+        if (!prefs.onboardingDone) {
+            val planCard = Ui.card(this)
+            planCard.addView(Ui.eyebrow(this, "Thời gian mạng xã hội hiện tại mỗi ngày"))
+            val initial = plannedQuotaMinutes.coerceAtLeast(DAILY_QUOTA_MINUTES)
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            val hours = Ui.field(this, "Giờ", numeric = true).apply {
+                filters = arrayOf(InputFilter.LengthFilter(2))
+                setText((initial / 60).toString())
+            }
+            val minutes = Ui.field(this, "Phút", numeric = true).apply {
+                filters = arrayOf(InputFilter.LengthFilter(2))
+                setText((initial % 60).toString().padStart(2, '0'))
+            }
+            val preview = Ui.label(this, "", 12f, Ui.TEXT_2)
+            fun readPlan(): Int {
+                val h = hours.text?.toString()?.trim()?.toIntOrNull() ?: 0
+                val m = minutes.text?.toString()?.trim()?.toIntOrNull() ?: 0
+                return (h.coerceIn(0, 24) * 60 + m.coerceIn(0, 59)).coerceAtLeast(DAILY_QUOTA_MINUTES)
+            }
+            fun refreshPreview() {
+                val start = readPlan()
+                plannedQuotaMinutes = start
+                val days = daysUntilQuotaFloor(start, 0)
+                preview.text = if (days <= 0) {
+                    "Hạn mức sẽ là 2 giờ/ngày."
+                } else {
+                    val first = quotaSchedule(start, 0, minOf(days + 1, 5))
+                        .joinToString(" → ") { quotaMinutesLabel(it) }
+                    "$first → … 2 giờ/ngày sau $days ngày."
+                }
+            }
+            val watcher = object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    refreshPreview()
+                }
+            }
+            hours.addTextChangedListener(watcher)
+            minutes.addTextChangedListener(watcher)
+            row.addView(hours, Ui.weight(this, 1f))
+            row.addView(Ui.label(this, "giờ", 13f, Ui.TEXT_2).apply { setPadding(dp(7), 0, dp(7), 0) })
+            row.addView(minutes, Ui.weight(this, 1f))
+            row.addView(Ui.label(this, "phút", 13f, Ui.TEXT_2).apply { setPadding(dp(7), 0, 0, 0) })
+            planCard.addView(row, Ui.match(this, topMarginDp = 9))
+            preview.setPadding(0, dp(8), 0, 0)
+            preview.setLineSpacing(0f, 1.4f)
+            planCard.addView(preview)
+            planCard.addView(
+                Ui.label(this, "Nhập dưới 2 giờ tính là 2 giờ/ngày. Có thể đổi lại sau qua cổng 60 giây.", 11.5f, Ui.TEXT_3).apply {
+                    setPadding(0, dp(6), 0, 0)
+                }
+            )
+            refreshPreview()
+            addTop(body, planCard, 14)
+        } else {
+            val planRow = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.WARN))
+            planRow.title("Lộ trình mạng xã hội")
+            planRow.subtitle("Xem hạn mức hôm nay và các ngày tới · nhập lại số ban đầu qua cổng 60 giây")
+            planRow.trailing(Ui.chevron(this))
+            planRow.setPadding(dp(13), dp(12), dp(13), dp(12))
+            planRow.background = Ui.ripple(Ui.rounded(Ui.SURFACE, 15, this, Ui.LINE), 0x12000000)
+            planRow.isClickable = true
+            planRow.isFocusable = true
+            planRow.setOnClickListener { startActivity(Intent(this, QuotaPlanActivity::class.java)) }
+            addTop(body, planRow, 14)
+        }
         val rules = Ui.group(this)
         val quotaRow = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.ACCENT))
-        quotaRow.title("Quỹ mạng xã hội")
-        quotaRow.subtitle("2 giờ mỗi ngày · cố định, dùng chung")
-        quotaRow.status("2 giờ", Ui.TEXT_3)
+        quotaRow.title("Hạn mức mạng xã hội")
+        quotaRow.subtitle("Giảm 30 phút mỗi ngày tới 2 giờ/ngày")
+        quotaRow.status("Lộ trình", Ui.TEXT_3)
         rules.addView(quotaRow)
         val gateRow = Ui.row(this, Ui.tile(this, R.drawable.ic_dumbbell, Tone.ACCENT))
-        gateRow.title("Cổng tập mỗi ngày")
+        gateRow.title("Cổng tập trong khung giờ")
         gateRow.subtitle("Camera 10 điểm · app tập 10 phút · focus 25 phút")
-        gateRow.status("Bắt buộc", Ui.WARN)
+        gateRow.status("Theo khung giờ", Ui.WARN)
         rules.addView(gateRow)
         val pointsRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flash, Tone.NEUTRAL))
         pointsRow.title("Điểm học")
@@ -544,7 +621,7 @@ class OnboardingActivity : Activity() {
         gym.setOnClickListener { startActivity(Intent(this, GymPickerActivity::class.java)) }
         body.addView(gym.withTopMargin(12))
 
-        val hint = Ui.label(this, "Giữ app tập đủ 10 phút liên tục để tính một buổi. Hết 2 giờ là khoá tới 0:00 hôm sau.", 12f, Ui.TEXT_3)
+        val hint = Ui.label(this, "Giữ app tập đủ 10 phút liên tục trong khung giờ để tính một buổi. Ngoài khung giờ buổi tập vẫn cộng điểm học. Hết hạn mức là khoá tới 0:00 hôm sau.", 12f, Ui.TEXT_3)
         hint.setPadding(0, dp(8), 0, 0)
         body.addView(hint)
     }
@@ -643,7 +720,7 @@ class OnboardingActivity : Activity() {
             if (prefs.socialPackages.isEmpty()) "Chưa chọn" else "${prefs.socialPackages.size} app",
             prefs.socialPackages.isEmpty(), 2,
         )
-        addSummaryRow(card, "Luật mạng xã hội", "2 giờ/ngày + tập mỗi ngày", false, 3)
+        addSummaryRow(card, "Luật mạng xã hội", "Hạn mức giảm dần về 2 giờ + tập trong khung giờ", false, 3)
         addSummaryRow(card, "App tập gym", Apps.label(this, prefs.gymPackage), false, 3)
         val pair = secure.load() != null
         addSummaryRow(
@@ -718,7 +795,8 @@ class OnboardingActivity : Activity() {
         chips.orientation = LinearLayout.HORIZONTAL
         chips.gravity = Gravity.CENTER
         chips.addView(Ui.pill(this, "${prefs.socialPackages.size} app bị khoá", Tone.ACCENT, false))
-        chips.addView(Ui.pill(this, "2 giờ mỗi ngày", Tone.ACCENT, false), LinearLayout.LayoutParams(
+        val todayPlan = if (prefs.quotaPlanSet()) taperedQuotaMinutes(prefs.quotaStartMinutes, 0) else DAILY_QUOTA_MINUTES
+        chips.addView(Ui.pill(this, "Hôm nay ${quotaMinutesLabel(todayPlan)}", Tone.ACCENT, false), LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { leftMargin = dp(6) })
         if (prefs.adultFilterEnabled) {
@@ -762,7 +840,7 @@ class OnboardingActivity : Activity() {
                 primary = { step = 3; render() }
             }
             3 -> {
-                label = "Tiếp tục"; hint = "2 giờ mỗi ngày · cần tập xong mới vào mạng xã hội."; warn = false
+                label = "Tiếp tục"; hint = "Lộ trình giảm 30 phút/ngày tới 2 giờ · trong khung giờ tập xong mới vào mạng xã hội."; warn = false
                 primary = { step = 4; render() }
             }
             4 -> {
@@ -772,6 +850,7 @@ class OnboardingActivity : Activity() {
             5 -> {
                 label = "Hoàn tất"; hint = "Có thể xem lại từ Cài đặt."; warn = false
                 primary = {
+                    if (!prefs.onboardingDone) prefs.setQuotaPlan(plannedQuotaMinutes)
                     prefs.onboardingDone = true
                     step = 6
                     render()

@@ -56,7 +56,7 @@ class BlockPickerActivity : Activity() {
         page.addView(Ui.backHeader(
             this,
             "Thêm app khác",
-            "Chọn app tính vào 2 giờ mạng xã hội và cổng tập",
+            "Chọn app tính vào hạn mức mạng xã hội và cổng tập",
         ) { finish() })
 
         val search = Ui.field(this, "Tìm ứng dụng…")
@@ -98,7 +98,7 @@ class BlockPickerActivity : Activity() {
 
         page.addView(Ui.note(
             this,
-            "Cuộc gọi, Tin nhắn, Cài đặt, màn hình chính và Kỷ luật không bao giờ bị chặn, kể cả khi bạn chọn. " +
+            "Cuộc gọi, Tin nhắn, màn hình chính và Kỷ luật không bao giờ bị chặn, kể cả khi bạn chọn. " +
                 "Thêm app thì miễn phí, bỏ chặn phải qua cổng cam kết 60 giây.",
             R.drawable.ic_shield_check,
         ).apply { setPadding(Ui.dp(this@BlockPickerActivity, 2), Ui.dp(this@BlockPickerActivity, 9), 0, 0) })

@@ -108,6 +108,8 @@ class MainActivity : Activity() {
     private lateinit var notificationRow: UiRow
     private lateinit var gymSettingRow: UiRow
     private lateinit var quotaSettingRow: UiRow
+    private lateinit var quotaPlanRow: UiRow
+    private lateinit var windowSettingRow: UiRow
     private lateinit var rulesRow: UiRow
     private lateinit var protectionRow: UiRow
     private lateinit var protectionToggle: UiToggle
@@ -382,9 +384,11 @@ class MainActivity : Activity() {
 
         page.addView(Ui.note(
             this,
-            "Quỹ cố định 2 giờ mỗi ngày cho mọi app đã chọn: mở app là bắt đầu trừ. Mỗi ngày cần tập xong " +
-                "một buổi (camera đủ 10 điểm, 10 phút trong app tập, hoặc hết một phiên tập trung) mới vào được " +
-                "mạng xã hội. Điểm học không còn đổi ra phút. Quỹ làm mới lúc 0:00; tắt quyền Trợ năng là dừng ngay.",
+            "Hạn mức mạng xã hội bắt đầu từ thời gian bạn nhập lúc thiết lập, mỗi ngày giảm 30 phút tới khi còn 2 giờ/ngày. " +
+                "Mở app là bắt đầu trừ. Trong khung giờ tập (mặc định 17:00–20:00, đổi theo từng thứ ở Cài đặt), " +
+                "phải tập xong một buổi (camera đủ 10 điểm, 10 phút trong app tập, hoặc hết một phiên tập trung từ 25 phút) " +
+                "mới vào được mạng xã hội; buổi tập ngoài khung giờ chỉ cộng điểm. Ngoài khung giờ, mạng xã hội vẫn dùng hạn mức. " +
+                "Điểm học không đổi ra phút. Hạn mức làm mới lúc 0:00; vào Trợ năng hoặc tắt bảo vệ phải qua cổng 60 giây.",
         ))
         return Ui.scroll(page)
     }
@@ -420,8 +424,8 @@ class MainActivity : Activity() {
 
         val explainer = Ui.group(this)
         protectQuotaRow = Ui.row(this, Ui.tile(this, R.drawable.ic_shield_check, Tone.ACCENT))
-        protectQuotaRow.title("Tập xong mới mở mạng xã hội")
-        protectQuotaRow.subtitle("Quỹ cố định 2 giờ mỗi ngày, làm mới lúc 0:00")
+        protectQuotaRow.title("Trong khung giờ, tập xong mới mở mạng xã hội")
+        protectQuotaRow.subtitle("Ngoài khung giờ vẫn dùng hạn mức mỗi ngày")
         explainer.addView(protectQuotaRow)
         page.addView(explainer)
 
@@ -462,7 +466,7 @@ class MainActivity : Activity() {
             Ui.note(
                 this,
                 "Kỷ luật không tự đoán app: bạn chọn cái nào, chặn đúng cái đó. " +
-                    "Cuộc gọi, Tin nhắn, Cài đặt, màn hình chính và app hệ thống không bao giờ bị chặn.",
+                    "Cuộc gọi, Tin nhắn, màn hình chính và app hệ thống không bao giờ bị chặn; Cài đặt chỉ bị che trang Trợ năng khi bảo vệ đang bật.",
                 R.drawable.ic_info,
             )
         )
@@ -629,7 +633,9 @@ class MainActivity : Activity() {
                         "Bật xong, quay lại đây gạt công tắc."
                 )
                 .setPositiveButton("Mở Cài đặt") { _, _ ->
-                    Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    requireUnlock {
+                        Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    }
                 }
                 .setNegativeButton("Để sau", null)
                 .show()
@@ -722,10 +728,12 @@ class MainActivity : Activity() {
         permissions.addView(overlayRow)
         accessibilityRow = Ui.row(this, Ui.tile(this, R.drawable.ic_accessibility, Tone.ACCENT))
         accessibilityRow.title("Trợ năng")
-        accessibilityRow.subtitle("Chỉ đọc tên ứng dụng đang mở")
+        accessibilityRow.subtitle("Đọc tên app đang mở · vào phải qua cổng 60 giây")
         accessibilityRow.trailing(Ui.chevron(this))
         accessibilityRow.makeClickable {
-            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            requireUnlock {
+                Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         permissions.addView(accessibilityRow)
         nudgeRow = Ui.row(this, Ui.tile(this, R.drawable.ic_power, Tone.NEUTRAL))
@@ -776,10 +784,26 @@ class MainActivity : Activity() {
         page.addView(Ui.section(this, "Mục tiêu"))
         val goals = Ui.group(this)
         quotaSettingRow = Ui.row(this, Ui.tile(this, R.drawable.ic_clock, Tone.ACCENT))
-        quotaSettingRow.title("Quỹ mạng xã hội")
+        quotaSettingRow.title("Hạn mức hôm nay")
         quotaSettingRow.subtitle("120 phút mỗi ngày · cố định")
         quotaSettingRow.status("Cố định", Ui.TEXT_3)
         goals.addView(quotaSettingRow)
+        quotaPlanRow = Ui.row(this, Ui.tile(this, R.drawable.ic_flame, Tone.WARN))
+        quotaPlanRow.title("Lộ trình mạng xã hội")
+        quotaPlanRow.subtitle("Nhập thời gian hiện tại để giảm dần")
+        quotaPlanRow.status("Xem", Ui.TEXT_3)
+        quotaPlanRow.trailing(Ui.chevron(this))
+        quotaPlanRow.makeClickable { startActivity(Intent(this, QuotaPlanActivity::class.java)) }
+        goals.addView(quotaPlanRow)
+        windowSettingRow = Ui.row(this, Ui.tile(this, R.drawable.ic_calendar, Tone.NEUTRAL))
+        windowSettingRow.title("Khung giờ tập")
+        windowSettingRow.subtitle("Mỗi thứ một khung giờ")
+        windowSettingRow.status("Đổi", Ui.TEXT_3)
+        windowSettingRow.trailing(Ui.chevron(this))
+        windowSettingRow.makeClickable {
+            requireUnlock { startActivity(Intent(this, WorkoutWindowActivity::class.java)) }
+        }
+        goals.addView(windowSettingRow)
         gymSettingRow = Ui.row(this, Ui.tile(this, R.drawable.ic_dumbbell, Tone.NEUTRAL))
         gymSettingRow.title("App tập gym")
         gymSettingRow.subtitle(Apps.label(this, prefs.gymPackage))
@@ -883,7 +907,7 @@ class MainActivity : Activity() {
             Ui.note(
                 this,
                 "Mã kết nối được mã hoá trong Android Keystore, chỉ dùng trong mạng nội bộ. " +
-                    "Kỷ luật không đọc nội dung màn hình.",
+                    "Kỷ luật không đọc nội dung app khác; chỉ đọc chữ trên màn hình Cài đặt để chặn trang Trợ năng khi bảo vệ đang bật.",
                 R.drawable.ic_info,
             )
         )
@@ -1046,7 +1070,11 @@ class MainActivity : Activity() {
         heroRing.setProgress(studyDone.toFloat() / studyGoal)
 
         val total = quota.totalLimitSeconds()
+        val nowMs = System.currentTimeMillis()
         val workoutDone = quota.workoutDone()
+        val window = quota.windowToday()
+        val minuteNow = minuteOfDay(java.util.Calendar.getInstance())
+        val required = inWorkoutWindow(window, minuteNow)
         val exhausted = remaining <= 0
         quotaRing.value.text = "${(remaining + 59) / 60}"
         quotaRing.caption.text = "phút còn"
@@ -1054,47 +1082,59 @@ class MainActivity : Activity() {
         quotaRing.setArcColor(
             when {
                 exhausted -> Ui.DANGER
-                !workoutDone -> Ui.WARN
+                required && !workoutDone -> Ui.WARN
                 remaining < 15 * 60 -> Ui.WARN
                 else -> Ui.ACCENT
             }
         )
         quotaPill.set(
             when {
-                !workoutDone -> "Chưa tập"
                 exhausted -> "Hết giờ"
-                else -> "Đã mở"
+                required && !workoutDone -> "Chưa tập"
+                workoutDone -> "Đã mở"
+                else -> if (window.enabled) "Ngoài giờ" else "Không bắt tập"
             },
             when {
-                !workoutDone -> Tone.WARN
                 exhausted -> Tone.DANGER
-                else -> Tone.ACCENT
+                required && !workoutDone -> Tone.WARN
+                workoutDone -> Tone.ACCENT
+                else -> Tone.NEUTRAL
             },
         )
+        val limitMin = quota.limitMinutes(nowMs)
+        val limitLabel = quotaMinutesLabel(limitMin)
         quotaSub.text = when {
-            !workoutDone -> "Tối đa 120 phút/ngày · dùng chung"
-            exhausted -> "Hết giờ hôm nay · làm mới lúc 0:00"
-            else -> "Còn ${(remaining + 59) / 60} phút · làm mới lúc 0:00"
+            exhausted -> "Hết hạn mức hôm nay ($limitLabel) · làm mới lúc 0:00"
+            required && !workoutDone -> "Khung giờ tới ${minuteLabel(window.endMinute)} · hạn mức $limitLabel/ngày"
+            workoutDone -> "Còn ${(remaining + 59) / 60} phút · làm mới lúc 0:00"
+            else -> "${workoutWindowStatus(window, minuteNow)} · hạn mức $limitLabel/ngày"
         }
         val bannerTone = when {
-            !workoutDone -> Tone.WARN
             exhausted -> Tone.DANGER
-            else -> Tone.ACCENT
+            required && !workoutDone -> Tone.WARN
+            workoutDone -> Tone.ACCENT
+            else -> Tone.NEUTRAL
         }
         val bannerColors = Ui.toneColors(bannerTone)
         quotaBanner.background = Ui.rounded(bannerColors.first, 12, this, bannerColors.second)
         quotaBannerIcon.setImageResource(if (workoutDone) R.drawable.ic_shield_check else R.drawable.ic_dumbbell)
         quotaBannerIcon.imageTintList = ColorStateList.valueOf(bannerColors.third)
         quotaWorkout.text = when {
-            !workoutDone -> "Chưa tập hôm nay"
-            exhausted -> "Đã dùng hết 2 giờ"
-            else -> "Đã tập hôm nay"
+            exhausted -> "Đã dùng hết hạn mức"
+            required && !workoutDone -> "Chưa tập trong khung giờ"
+            workoutDone -> "Đã tập hôm nay"
+            !window.enabled -> "Hôm nay không bắt tập"
+            minuteNow < window.startMinute -> "Chưa tới khung giờ tập"
+            else -> "Ngoài khung giờ tập"
         }
         quotaWorkout.setTextColor(bannerColors.third)
         quotaWorkoutSub.text = when {
-            !workoutDone -> "Tập xong để mở khoá mạng xã hội."
-            exhausted -> "Quay lại lúc 0:00 · tập thêm không cộng phút."
-            else -> "Mạng xã hội đã mở khoá tới 0:00."
+            exhausted -> "Quay lại lúc 0:00 · ngày mai ${quotaMinutesLabel(quota.nextDayLimitMinutes(nowMs))}."
+            required && !workoutDone -> "Tập xong trước ${minuteLabel(window.endMinute)} để mở khoá mạng xã hội."
+            workoutDone -> "Mạng xã hội đã mở khoá tới 0:00."
+            !window.enabled -> "Mạng xã hội vẫn dùng hạn mức $limitLabel/ngày."
+            minuteNow < window.startMinute -> "Khung giờ hôm nay ${workoutWindowRange(window)} · ngoài khung giờ vẫn tính hạn mức $limitLabel."
+            else -> "Đã qua khung giờ ${workoutWindowRange(window)} · mai tập lại đúng khung giờ."
         }
         quotaWorkoutButton.visibility = if (workoutDone) View.GONE else View.VISIBLE
 
@@ -1173,16 +1213,45 @@ class MainActivity : Activity() {
 
         overlayRow.status(if (overlay) "Đã cấp" else "Cấp quyền", if (overlay) Ui.ACCENT else Ui.DANGER)
         accessibilityRow.status(if (accessibility) "Đã bật" else "Bật", if (accessibility) Ui.ACCENT else Ui.DANGER)
+        accessibilityRow.subtitle(
+            if (!protectionOn || !prefs.onboardingDone) "Đọc tên app đang mở"
+            else "Đọc tên app đang mở · vào phải qua cổng 60 giây"
+        )
         if (nudgeToggle.checked != prefs.unlockNudge) nudgeToggle.setChecked(prefs.unlockNudge)
         nudgeRow.subtitle(nudgeStatusText(prefs.unlockNudge, protectionOn, accessibility))
         NudgeService.sync(this, nudgeNeeded(prefs.unlockNudge, protectionOn, accessibility, prefs.onboardingDone))
         restrictedCard?.visibility = if (accessibility) View.GONE else View.VISIBLE
         notificationRow.status(if (notifications) "Đã bật" else "Tắt", if (notifications) Ui.ACCENT else Ui.TEXT_3)
         gymSettingRow.subtitle(Apps.label(this, prefs.gymPackage))
-        quotaSettingRow.subtitle("${quota.limitMinutes} phút mỗi ngày · cố định")
+        val planSet = prefs.quotaPlanSet()
+        quotaSettingRow.subtitle(
+            if (planSet) "Hôm nay $limitLabel · giảm 30 phút mỗi ngày tới 2 giờ"
+            else "120 phút mỗi ngày · cố định"
+        )
+        quotaSettingRow.status(if (planSet) "Lộ trình" else "Cố định", if (planSet) Ui.ACCENT else Ui.TEXT_3)
+        if (planSet) {
+            val planOffset = daysBetweenDates(prefs.quotaStartDate, Streak.today(nowMs))
+            val daysLeft = daysUntilQuotaFloor(prefs.quotaStartMinutes, planOffset)
+            quotaPlanRow.subtitle(
+                if (daysLeft > 0) "Hôm nay $limitLabel · còn $daysLeft ngày tới 2 giờ/ngày"
+                else "Bắt đầu từ ${quotaMinutesLabel(prefs.quotaStartMinutes)} · đã ở mức 2 giờ/ngày"
+            )
+            quotaPlanRow.status("Xem", Ui.TEXT_3)
+        } else {
+            quotaPlanRow.subtitle("Đang dùng 2 giờ/ngày · nhập thời gian hiện tại để giảm dần")
+            quotaPlanRow.status("Chưa nhập", Ui.WARN)
+        }
+        windowSettingRow.subtitle(
+            if (window.enabled) "Hôm nay: ${workoutWindowRange(window)} · mỗi thứ một khung giờ"
+            else "Hôm nay không bắt tập · mỗi thứ một khung giờ"
+        )
         protectQuotaRow.subtitle(
-            if (workoutDone) "Đã tập hôm nay · còn ${(remaining + 59) / 60} phút trong 2 giờ"
-            else "Chưa tập hôm nay · quỹ cố định 2 giờ/ngày"
+            when {
+                !protectionOn -> "Bảo vệ đang tắt · hạn mức $limitLabel/ngày"
+                required && !workoutDone -> "Trong khung giờ tới ${minuteLabel(window.endMinute)} · chưa tập hôm nay"
+                workoutDone -> "Đã tập trong khung giờ hôm nay · còn ${(remaining + 59) / 60} phút trong $limitLabel"
+                else -> "${workoutWindowStatus(window, minuteNow)} · hạn mức $limitLabel/ngày"
+            }
         )
 
         val unlocked = prefs.rulesUnlocked(System.currentTimeMillis(), SystemClock.elapsedRealtime())
@@ -1406,7 +1475,7 @@ class MainActivity : Activity() {
             )
             AlertDialog.Builder(this)
                 .setTitle("Đang mở khoá")
-                .setMessage("Còn ${(left + 59) / 60} phút nữa Kỷ luật tự khoá lại. Trong lúc này bạn chỉnh được mọi luật nới: bỏ chặn app, tắt bộ lọc 18+, tắt bảo vệ.")
+                .setMessage("Còn ${(left + 59) / 60} phút nữa Kỷ luật tự khoá lại. Trong lúc này bạn chỉnh được mọi luật nới: bỏ chặn app, tắt bộ lọc 18+, nhập lại thời gian mạng xã hội, đổi khung giờ tập, vào Trợ năng, tắt bảo vệ.")
                 .setPositiveButton("Khoá lại ngay") { _, _ ->
                     prefs.lockRules()
                     Toast.makeText(this, "Đã khoá lại các luật.", Toast.LENGTH_SHORT).show()
@@ -1418,7 +1487,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Mở khoá chỉnh luật?")
-            .setMessage("Qua cổng cam kết 60 giây một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: bỏ chặn app, tắt bộ lọc 18+, hoặc tắt bảo vệ. Siết luật thì luôn miễn phí.")
+            .setMessage("Qua cổng cam kết 60 giây một lần, bạn được chỉnh mọi luật nới trong $UNLOCK_MINUTES phút: bỏ chặn app, tắt bộ lọc 18+, nhập lại thời gian mạng xã hội, đổi khung giờ tập, vào Trợ năng, hoặc tắt bảo vệ. Siết luật thì luôn miễn phí.")
             .setPositiveButton("Bắt đầu cam kết") { _, _ -> startUnlock(UnlockActivity.PURPOSE_UNLOCK, null) }
             .setNegativeButton("Để sau", null)
             .show()
@@ -1529,6 +1598,7 @@ class MainActivity : Activity() {
             intent?.removeExtra(EXTRA_NUDGE)
             Toast.makeText(this, "Kỷ luật tự mở vì Trợ năng đang tắt.", Toast.LENGTH_LONG).show()
         }
+        handleOpenAccessExtra()
     }
 
     override fun onPause() {
@@ -1539,6 +1609,16 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleOpenAccessExtra()
+    }
+
+    /** Mở Trợ năng từ thông báo nhắc: bảo vệ đang bật thì vẫn phải qua cổng 60 giây trước. */
+    private fun handleOpenAccessExtra() {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_ACCESS, false) != true) return
+        intent?.removeExtra(EXTRA_OPEN_ACCESS)
+        requireUnlock {
+            Apps.openPermissionSettings(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
     }
 
     private fun openUrl(url: String) {
@@ -1784,6 +1864,7 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_NUDGE = "nudge"
+        const val EXTRA_OPEN_ACCESS = "open_accessibility"
         private const val ADULT_REQUEST = 71
         private const val GUARD_REQUEST = 72
         private const val UPDATE_INTERVAL_MS = 12L * 60 * 60 * 1000

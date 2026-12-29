@@ -332,7 +332,7 @@ object Ui {
         lede.setLineSpacing(0f, 1.45f)
         box.addView(lede, match(context, topMarginDp = 7))
         listOf(
-            "Chạm Trợ năng ở trên, rồi bấm OK khi Android hỏi.",
+            "Chạm Trợ năng ở trên (qua cổng 60 giây nếu bảo vệ đang bật), rồi bấm OK khi Android hỏi.",
             "Ở trang vừa mở: ba chấm góc phải → Cho phép cài đặt bị hạn chế.",
             "Quay lại Trợ năng và bật Kỷ luật.",
         ).forEachIndexed { index, text ->

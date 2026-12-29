@@ -83,6 +83,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".WorkoutWindowActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".QuotaPlanActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".BuddyActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
