@@ -96,10 +96,10 @@ export default function Page() {
                   <h3>Cài thế nào</h3>
                   <ul>
                     <li>Mở file vừa tải, cho phép "cài từ nguồn không xác định" nếu máy hỏi.</li>
-                    <li>Bật Quyền Trợ năng cho Kỷ luật trong phần Cài đặt điện thoại. Khi bảo vệ đang bật, mở Trợ năng phải qua cổng cam kết 60 giây.</li>
+                    <li>Bật <strong>Quyền Trợ năng</strong> cho Kỷ luật trong phần <strong>Cài đặt → Quyền</strong>, và bật <strong>Trợ năng</strong> cùng lúc. Khi bảo vệ đang bật, mở Trợ năng phải qua cổng cam kết 60 giây.</li>
                     <li>Muốn lọc nội dung 18+ thì gạt thêm <strong>Chặn trang người lớn</strong> ở tab <strong>Bảo vệ</strong>; mục này cần Android 8.1 trở lên.</li>
                     <li>Android 11 trở lên có thêm công tắc <strong>Chặn ảnh 18+ trên màn hình</strong>: chỉ đọc màn hình trình duyệt, YouTube và app mạng xã hội bạn chọn, ảnh không lưu và không gửi đi.</li>
-                    <li>Đã cài bản cũ thì cài đè được, dữ liệu giữ nguyên. Lần mở đầu tiên vào Cài đặt → Quyền để màn khoá và cổng 60 giây hoạt động; nếu máy đã cài trước 3.28, mở <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập lại số ban đầu.</li>
+                    <li>Đã cài bản cũ thì cài đè được, dữ liệu giữ nguyên. Nếu máy đã cài trước 3.28, mở <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập lại số ban đầu.</li>
                     <li>Lần mở đầu tiên có bộ thiết lập; mở lại được từ <strong>Cài đặt</strong>.</li>
                     <li>Tự kiểm tra bản mới hằng ngày khi bạn để bật, tắt được trong <strong>Cài đặt</strong>.</li>
                     <li>Từ 3.26 có thẻ <strong>chuỗi ngày kèm ngày cứu</strong> ở tab Hôm nay, <strong>Bạn đồng hành</strong> để chia sẻ tiến độ cho một người (tuỳ chọn, mặc định tắt), và widget <strong>Chuỗi ngày</strong> cho màn hình chính.</li>
