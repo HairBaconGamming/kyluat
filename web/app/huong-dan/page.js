@@ -33,7 +33,7 @@ export default function Page() {
               <h3>1. Chạy bộ cài</h3>
               <p>Mở <code>KYLUAT-Setup-v1.9.exe</code>. App đặt vào <code>%LOCALAPPDATA%\Programs\Kyluat</code> và có lối tắt trong Start Menu; bộ cài không đòi quyền Administrator.</p>
               <p>Không muốn cài gì thì tải bản <code>.zip</code>, giải nén thư mục <code>Kyluat</code> vào nơi bạn muốn rồi mở <code>Kyluat.exe</code>. Ở cách nào, dữ liệu cũng nằm trong <code>data\</code> cạnh file exe, chép cả thư mục là chuyển được máy.</p>
-              <p>Lần mở đầu tiên, app hiện bộ thiết lập sáu bước: chọn app và trang web, đặt lịch, mục tiêu, tuỳ chọn chặn web và ghép điện thoại. Bước chọn mục chặn là bắt buộc, các bước còn lại bỏ qua được. Mở lại bằng <strong>Cài đặt</strong> → <strong>Chạy lại thiết lập</strong>.</p>
+              <p>Lần mở đầu tiên, app hiện bộ thiết lập: chọn app và trang web, đặt lịch, mục tiêu, tuỳ chọn chặn web và ghép điện thoại. Bước chọn mục chặn là bắt buộc, các bước còn lại bỏ qua được. Mở lại bằng <strong>Cài đặt</strong> → <strong>Chạy lại thiết lập</strong>.</p>
             </div>
 
             <div className="block">
@@ -95,7 +95,7 @@ export default function Page() {
                 <Icon name="alert" />
                 <span>APK là file Android, không chạy trên web. Trang này chỉ dán link để tải; mở link bằng trình duyệt không cài được app. Cần một điện thoại Android 8.0 trở lên.</span>
               </p>
-              <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>. Bước đặt quỹ chỉ hỏi thời gian mạng xã hội bạn đang dùng mỗi ngày: hôm đó dùng đúng số đã nhập, mỗi ngày sau giảm 30 phút cho tới khi còn 2 giờ/ngày, rồi dừng. Ngày không mở app vẫn giảm. Người đã cài bản cũ có mục <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập số hiện tại.</p>
+              <p>Lần mở đầu tiên có bộ thiết lập: cấp hai quyền cốt lõi, chọn app cần chặn, đặt quỹ và app gym, rồi tuỳ chọn ghép máy tính và lọc 18+. Sau đó app tự kiểm tra bản mới hằng ngày khi bạn để bật; tắt trong <strong>Cài đặt</strong> → <strong>Cập nhật</strong>. Bước đặt quỹ chỉ hỏi thời gian mạng xã hội bạn đang dùng mỗi ngày: hôm đó dùng đúng số đã nhập, mỗi ngày sau giảm 30 phút cho tới khi còn 2 giờ/ngày, rồi dừng. Trên điện thoại, trong khung giờ tập phải tập xong một buổi mới vào app; đổi khung giờ phải qua cổng 60 giây hoặc khi bảo vệ đang tắt. Ngày không mở app vẫn giảm. Người đã cài bản cũ có mục <strong>Lộ trình mạng xã hội</strong> trong <strong>Cài đặt</strong> để xem các ngày tới và nhập lại số ban đầu.</p>
               <p>Android 8.0 trở lên. Không lên CH Play.</p>
               <p>File phát hành trên GitHub nên Google không nhận ra người gửi và hiện cảnh báo <strong>Ứng dụng chưa được xác minh</strong>; trên vài máy phải bấm <strong>Chi tiết khác</strong> rồi mới thấy <strong>Vẫn cài</strong>. Trước khi bấm, so dãy SHA-256 ở trang <a href="/tai-nguyen">Tải về</a> với file vừa tải để chắc nó không bị sửa giữa đường.</p>
               <p>Bản 3.6 trở lên cài đè nhau bình thường. Máy đang cài bản 3.5 thì gỡ bản đó trước, vì hai bản ký bằng hai key khác nhau.</p>
